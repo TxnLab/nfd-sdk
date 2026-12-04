@@ -10,87 +10,6 @@ export type ClientOptions = {
 }
 
 /**
- * Asset contains basic information about an asset (Fungible or Non-Fungible)
- */
-export type Asset = {
-  /**
-   * amounts of the asset for any accounts it was found in (depending on filters)
-   */
-  amounts: Array<AssetAmounts>
-  /**
-   * An Algorand Account address
-   */
-  creator: string
-  /**
-   * Number of decimal places for the ASA
-   */
-  decimals: number
-  /**
-   * ASA ID
-   */
-  id: number
-  /**
-   * URL of image w/in metatadata, if different to url
-   */
-  imageUrl: string
-  name: string
-  /**
-   * Total number of units created for this ASA
-   */
-  totalCreated: number
-  unitName: string
-  /**
-   * URL for ASA
-   */
-  url: string
-}
-
-/**
- * AssetAmounts specifies an account and amount contained for that account
- */
-export type AssetAmounts = {
-  /**
-   * An Algorand Account address
-   */
-  account: string
-  /**
-   * Amount
-   */
-  amount: number
-}
-
-/**
- * Collection of Asset records
- */
-export type AssetRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<Asset>
-}
-
-export type Attachment = {
-  contentType: string
-  height?: number
-  /**
-   * id of the media attachment
-   */
-  id: string
-  size: number
-  url: string
-  width?: number
-}
-
-/**
  * BlueskyRecord contains information about an NFD w/ Verified Blueesky account and basic info on its metrics
  */
 export type BlueskyRecord = {
@@ -101,48 +20,6 @@ export type BlueskyRecord = {
   handle: string
   nfd: Nfd
   posts: number
-}
-
-/**
- * Collection of Bluesky records
- */
-export type BlueskyRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<BlueskyRecord>
-}
-
-/**
- * Collection of Consensus metrics data
- */
-export type ConsensusMetricsData = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: {
-    [key: string]: Array<{
-      [key: string]: string
-    }>
-  }
 }
 
 /**
@@ -163,25 +40,13 @@ export type ConsensusRecord = {
 }
 
 /**
- * Collection of Consensus records
+ * Request body for contractLock.
  */
-export type ConsensusRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<ConsensusRecord>
-}
-
 export type ContractLockRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Whether to lock (true), or unlock (false)
    */
@@ -193,145 +58,11 @@ export type ContractLockRequestBody = {
 }
 
 /**
- * An event the client wants to distribute to other users
- */
-export type ControlEvent = {
-  conversation?: ConversationEvent
-}
-
-/**
- * Notification of a control event - ie, user is typing something, etc.
- */
-export type ControlNotification = {
-  conversation?: ConversationNotification
-}
-
-export type ConversationDetails = {
-  /**
-   * NFD App ID of room
-   */
-  appId: number
-  convId: string
-  description: string
-  imageUrl?: string
-  name: string
-  /**
-   * Name of NFD for room
-   */
-  nfdName: string
-}
-
-export type ConversationEvent = {
-  id: string
-  /**
-   * changes active conversation to conversationId
-   */
-  setActive?: boolean
-  /**
-   * message id of last seen message in specified conversation
-   */
-  setLastSeen?: string
-  /**
-   * sender is typing in the active (specified) conversation
-   */
-  typing?: boolean
-}
-
-export type ConversationNotification = {
-  /**
-   * conversation id
-   */
-  id: string
-  /**
-   * indicates user has been removed from this conversation (likely lost permissions because of nfd being sold)
-   */
-  removedFromConversation?: boolean
-  typingEvent?: ConversationTypingEvent
-}
-
-export type ConversationState = {
-  /**
-   * ID of last seen message in this conversation
-   */
-  lastSeenId?: string
-}
-
-export type ConversationTypingEvent = {
-  senderUid: string
-  /**
-   * typing started, or stopped
-   */
-  typing: boolean
-}
-
-/**
- * Direct Message
- */
-export type Dm = {
-  attachments?: Array<Attachment>
-  conversationId: string
-  createdAt: string
-  hasAttachments?: boolean
-  id: string
-  reactions?: Array<Reaction>
-  recipUid: string
-  senderUid: string
-  text: string
-}
-
-/**
- * Direct Message Response in ack data event
- */
-export type DmDataResp = {
-  conversationId: string
-  id: string
-}
-
-export type DmConversation = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  meta?: Pagination
-  msgs: Array<Dm>
-}
-
-export type DmConversations = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  conversations: Array<DmWithState>
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  meta?: Pagination
-}
-
-export type DmWithState = {
-  latestDm: Dm
-  state: ConversationState
-}
-
-/**
  * Donation contains basic information about donation totals to specific addresses from accounts related to an NFD
  */
 export type Donation = {
   /**
-   * An Algorand Account address
+   * Sender or Receiver Algorand address depending on request
    */
   address: string
   /**
@@ -341,31 +72,8 @@ export type Donation = {
 }
 
 /**
- * Name and account defined as a donation target
+ * Error response result type
  */
-export type DonationAccount = {
-  /**
-   * An Algorand Account address
-   */
-  address: string
-  /**
-   * url of image for this donation target
-   */
-  image: string
-  name: string
-  /**
-   * Name of a NFD, alphanumeric only or emojis/alphanumeric
-   */
-  nfd: string
-}
-
-/**
- * Collection of Donation records
- */
-export type DonationRecords = {
-  results: Array<Donation>
-}
-
 export type Error = {
   /**
    * Is the error a server-side fault?
@@ -391,21 +99,6 @@ export type Error = {
    * Is the error a timeout?
    */
   timeout: boolean
-}
-
-export type ErrorResponse = {
-  /**
-   * error name
-   */
-  code?: string
-  /**
-   * description of error if present
-   */
-  message?: string
-  /**
-   * if rate-limited error, seconds remaining until rate limit expires
-   */
-  secsRemaining?: number
 }
 
 export type GetQuoteResponseBody = {
@@ -455,20 +148,30 @@ export type IsValidNfdResponseBody = {
   sigNameAddress?: string
 }
 
+/**
+ * Request body for linkAddress.
+ */
 export type LinkAddressRequestBody = {
   /**
    * Address(es) to link to the NFD (must be able to sign for each)
    */
   address: Array<string>
   /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
    * Address that will be signing the returned transactions.  Should be owner of NFD
    */
   sender: string
 }
 
+/**
+ * Request body for mint.
+ */
 export type MintRequestBody = {
   /**
-   * Offer price in ALGO. Expiration time set prorated based on amount paid vs fixed per-year cost when years argument is used
+   * Offer price in microAlgo, used when years isn't specified. This is the total paid - the carry cost (and extraCarryIfLinkOnMint from getQuote, if linkOnMint) is deducted from it, and expiration is prorated from the remainder vs the per-year price. Must cover at least 30 days after those deductions.
    */
   algoOffer?: number
   /**
@@ -476,9 +179,16 @@ export type MintRequestBody = {
    */
   buyer: string
   /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
    * Whether the buyer address (must also be owner!) should be automatically linked to the NFD upon minting
    */
   linkOnMint?: boolean
+  /**
+   * Name of a NFD, alphanumeric only or emojis/alphanumeric
+   */
   name: string
   /**
    * Address NFD is being minted for if not buyer
@@ -523,7 +233,7 @@ export type Nfd = {
    */
   currentAsOfBlock?: number
   /**
-   * An Algorand Account address
+   * account wallets should send funds to - precedence is: caAlgo[0], unverifiedCaAlgo[0], owner
    */
   depositAccount?: string
   /**
@@ -545,7 +255,7 @@ export type Nfd = {
    */
   nfdAccount?: string
   /**
-   * An Algorand Account address
+   * Owner of NFD
    */
   owner?: string
   /**
@@ -554,7 +264,7 @@ export type Nfd = {
   parentAppID?: number
   properties?: NfdProperties
   /**
-   * An Algorand Account address
+   * Reserved owner of NFD
    */
   reservedFor?: string
   /**
@@ -566,7 +276,7 @@ export type Nfd = {
    */
   sellAmount?: number
   /**
-   * An Algorand Account address
+   * RecipientUid of NFD sales
    */
   seller?: string
   /**
@@ -628,25 +338,6 @@ export type NfdActivity = {
    */
   name: string
   timeChanged: string
-}
-
-/**
- * Collection of NFD activity records
- */
-export type NfdActivityRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<NfdActivity>
 }
 
 /**
@@ -718,14 +409,6 @@ export type NfdAnalyticRecord = {
  */
 export type NfdAnalyticRecords = {
   /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
    * Not returned, used in tagging for response to indicate if-none-match etag matched
    */
   'match-check'?: string
@@ -734,105 +417,6 @@ export type NfdAnalyticRecords = {
    * total number of results, with data containing paged amount based on offset/limit
    */
   total: number
-}
-
-export type NfdAnalyticRecords2 = {
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<NfdAnalyticRecord>
-  /**
-   * total number of results, with data containing paged amount based on offset/limit
-   */
-  total: number
-}
-
-export type NfdAuction = {
-  /**
-   * Price in microAlgos
-   */
-  ceilingPrice: number
-  /**
-   * Price in microAlgos
-   */
-  currentPrice?: number
-  endTime: string
-  /**
-   * Price in microAlgos
-   */
-  floorPrice: number
-  /**
-   * Name of a NFD, alphanumeric only or emojis/alphanumeric
-   */
-  name: string
-  newEndTime?: string
-  /**
-   * Escrowed floor price in microAlgos
-   */
-  newFloorPrice?: number
-  startTime: string
-}
-
-export type NfdAuctionAndPrice = {
-  auctionInfo: NfdAuction
-  /**
-   * Change in price per minute
-   */
-  changePerMinute?: number
-  /**
-   * Minutes elapsed so far in Auction
-   */
-  elapsedMinutes?: number
-  /**
-   * Current price in microAlgos
-   */
-  price?: number
-  /**
-   * Total number of minutes in Auction
-   */
-  totalMinutes?: number
-}
-
-/**
- * Collection of NFD badge records
- */
-export type NfdBadges = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: {
-    [key: string]: Array<{
-      [key: string]: string
-    }>
-  }
-}
-
-/**
- * NFDMarketInfo contains price, category information from backend to provide pricing and type data to public api / user
- */
-export type NfdMarketInfo = {
-  /**
-   * Category of NFD
-   */
-  category: 'curated' | 'premium' | 'common'
-  /**
-   * Sell price in microAlgos
-   */
-  price: number
-  /**
-   * Sale type of NFD
-   */
-  saleType: 'auction' | 'buyItNow'
 }
 
 /**
@@ -860,82 +444,6 @@ export type NfdProperties = {
 }
 
 /**
- * NFT contains basic information that a gallery viewer can use when displaying NFTs for the user to choose from
- */
-export type Nft = {
-  /**
-   * Amount
-   */
-  amount: number
-  /**
-   * NFT ASA ID
-   */
-  asaID: number
-  /**
-   * An Algorand Account address
-   */
-  creator: string
-  /**
-   * Number of decimal places for the ASA
-   */
-  decimals: number
-  /**
-   * URL of image w/in metatadata, if different to url
-   */
-  imageUrl: string
-  name: string
-  /**
-   * Total number of units created for this ASA
-   */
-  totalCreated: number
-  unitName: string
-  /**
-   * URL for ASA
-   */
-  url: string
-}
-
-/**
- * Collection of NFT records
- */
-export type NftRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<Nft>
-}
-
-/**
- * Collection of Linked Address and NFD results
- */
-export type NfdLookupRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  nfds: {
-    [key: string]: NfdRecordinaddress
-  }
-}
-
-/**
  * NFD contains all known information about an NFD record
  */
 export type NfdRecord = {
@@ -956,10 +464,6 @@ export type NfdRecord = {
    */
   caAlgo?: Array<string>
   /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
    * Category of NFD
    */
   category?: 'curated' | 'premium' | 'common'
@@ -968,13 +472,9 @@ export type NfdRecord = {
    */
   currentAsOfBlock?: number
   /**
-   * An Algorand Account address
+   * account wallets should send funds to - precedence is: caAlgo[0], unverifiedCaAlgo[0], owner
    */
   depositAccount?: string
-  /**
-   * ETag
-   */
-  etag?: string
   expired?: boolean
   /**
    * Not returned, used in tagging for response to indicate if-none-match etag matched
@@ -990,7 +490,7 @@ export type NfdRecord = {
    */
   nfdAccount?: string
   /**
-   * An Algorand Account address
+   * Owner of NFD
    */
   owner?: string
   /**
@@ -999,7 +499,7 @@ export type NfdRecord = {
   parentAppID?: number
   properties?: NfdProperties
   /**
-   * An Algorand Account address
+   * Reserved owner of NFD
    */
   reservedFor?: string
   /**
@@ -1011,7 +511,7 @@ export type NfdRecord = {
    */
   sellAmount?: number
   /**
-   * An Algorand Account address
+   * RecipientUid of NFD sales
    */
   seller?: string
   /**
@@ -1045,9 +545,9 @@ export type NfdRecord = {
 export type NfdRecordCollection = Array<NfdRecord>
 
 /**
- * NFD contains all known information about an NFD record (full view)
+ * NFD contains all known information about an NFD record (default view)
  */
-export type NfdRecordResponseFull = {
+export type NfdRecordResponse = {
   /**
    * NFD Application ID
    */
@@ -1068,6 +568,9 @@ export type NfdRecordResponseFull = {
    * Cache-Control header
    */
   'cache-control'?: string
+  /**
+   * Category of NFD
+   */
   category?: 'curated' | 'premium' | 'common'
   /**
    * Round this data was last fetched from
@@ -1091,6 +594,9 @@ export type NfdRecordResponseFull = {
    */
   metaTags?: Array<string>
   name: string
+  /**
+   * An Algorand Account address
+   */
   nfdAccount?: string
   /**
    * Owner of NFD
@@ -1105,6 +611,9 @@ export type NfdRecordResponseFull = {
    * Reserved owner of NFD
    */
   reservedFor?: string
+  /**
+   * Sale type of NFD
+   */
   saleType?: 'auction' | 'buyItNow'
   /**
    * amount NFD is being sold for (microAlgos)
@@ -1114,7 +623,13 @@ export type NfdRecordResponseFull = {
    * RecipientUid of NFD sales
    */
   seller?: string
+  /**
+   * An Algorand Account address
+   */
   sigNameAddress?: string
+  /**
+   * State of NFD
+   */
   state?: 'available' | 'minting' | 'reserved' | 'forSale' | 'owned' | 'expired'
   /**
    * Tags assigned to this NFD
@@ -1137,7 +652,119 @@ export type NfdRecordResponseFull = {
 }
 
 /**
- * DonationListV2ResponseBody is the result type for an array of NfdRecordResponse (full view)
+ * NfdRecordCollection is the result type for an array of NfdRecord (default view)
+ */
+export type NfdRecordResponseCollection = Array<NfdRecordResponse>
+
+/**
+ * NFD contains all known information about an NFD record (full view)
+ */
+export type NfdRecordResponseFull = {
+  /**
+   * NFD Application ID
+   */
+  appID?: number
+  /**
+   * NFD ASA ID
+   */
+  asaID?: number
+  /**
+   * Whether the verified Avatar set in this NFD is newer (arc19) then is set into the NFD. This will only be present on direct NFD fetch and if true
+   */
+  avatarOutdated?: boolean
+  /**
+   * Verified Algorand addresses for this NFD
+   */
+  caAlgo?: Array<string>
+  /**
+   * Cache-Control header
+   */
+  'cache-control'?: string
+  /**
+   * Category of NFD
+   */
+  category?: 'curated' | 'premium' | 'common'
+  /**
+   * Round this data was last fetched from
+   */
+  currentAsOfBlock?: number
+  /**
+   * account wallets should send funds to - precedence is: caAlgo[0], unverifiedCaAlgo[0], owner
+   */
+  depositAccount?: string
+  /**
+   * ETag
+   */
+  etag?: string
+  expired?: boolean
+  /**
+   * Not returned, used in tagging for response to indicate if-none-match etag matched
+   */
+  'match-check'?: string
+  /**
+   * Tags set by the system for tracking/analytics
+   */
+  metaTags?: Array<string>
+  name: string
+  /**
+   * An Algorand Account address
+   */
+  nfdAccount?: string
+  /**
+   * Owner of NFD
+   */
+  owner?: string
+  /**
+   * NFD Application ID of Parent if this is a segment
+   */
+  parentAppID?: number
+  properties?: NfdProperties
+  /**
+   * Reserved owner of NFD
+   */
+  reservedFor?: string
+  /**
+   * Sale type of NFD
+   */
+  saleType?: 'auction' | 'buyItNow'
+  /**
+   * amount NFD is being sold for (microAlgos)
+   */
+  sellAmount?: number
+  /**
+   * RecipientUid of NFD sales
+   */
+  seller?: string
+  /**
+   * An Algorand Account address
+   */
+  sigNameAddress?: string
+  /**
+   * State of NFD
+   */
+  state?: 'available' | 'minting' | 'reserved' | 'forSale' | 'owned' | 'expired'
+  /**
+   * Tags assigned to this NFD
+   */
+  tags?: Array<string>
+  timeChanged?: string
+  timeCreated?: string
+  timeExpires?: string
+  timePurchased?: string
+  /**
+   * Unverified (non-algo) Crypto addresses for this NFD
+   */
+  unverifiedCa?: {
+    [key: string]: Array<string>
+  }
+  /**
+   * Unverified Algorand addresses for this NFD
+   */
+  unverifiedCaAlgo?: Array<string>
+}
+
+/**
+ * DonationListV2ResponseBody is the result type for an array of NfdRecord (full view)
  */
 export type NfdRecordResponseFullCollection = Array<NfdRecordResponseFull>
 
@@ -1174,7 +801,7 @@ export type NfdRecordinaddress = {
    */
   currentAsOfBlock?: number
   /**
-   * An Algorand Account address
+   * account wallets should send funds to - precedence is: caAlgo[0], unverifiedCaAlgo[0], owner
    */
   depositAccount?: string
   /**
@@ -1196,7 +823,7 @@ export type NfdRecordinaddress = {
    */
   nfdAccount?: string
   /**
-   * An Algorand Account address
+   * Owner of NFD
    */
   owner?: string
   /**
@@ -1205,7 +832,7 @@ export type NfdRecordinaddress = {
   parentAppID?: number
   properties?: NfdProperties
   /**
-   * An Algorand Account address
+   * Reserved owner of NFD
    */
   reservedFor?: string
   /**
@@ -1217,7 +844,7 @@ export type NfdRecordinaddress = {
    */
   sellAmount?: number
   /**
-   * An Algorand Account address
+   * RecipientUid of NFD sales
    */
   seller?: string
   /**
@@ -1251,57 +878,9 @@ export type NfdRecordinaddress = {
 export type NfdRecordinaddressCollection = Array<NfdRecordinaddress>
 
 /**
- * Collection of NFD results
- */
-export type NfdRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  nfds?: NfdRecordCollection
-}
-
-/**
- * Collection of Linked Address and NFD results
- */
-export type NfdV2AddressRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  nfds: {
-    [key: string]: NfdRecordinaddressCollection
-  }
-}
-
-/**
  * Collection of NFD browse results
  */
 export type NfdV2SearchRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
   /**
    * Not returned, used in tagging for response to indicate if-none-match etag matched
    */
@@ -1313,7 +892,14 @@ export type NfdV2SearchRecords = {
   total: number
 }
 
+/**
+ * Request body for offer.
+ */
 export type OfferRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Amount in microAlgo to sell the NFD for.  1 ALGO is 1,000,000 microAlgo. 100 million maximum.
    */
@@ -1322,6 +908,9 @@ export type OfferRequestBody = {
    * Whether to pay the offer amount + fees to the account the NFD is reserved for.  Equivalent to 'gifting' the NFD
    */
   payReceiver?: boolean
+  /**
+   * An Algorand Account address
+   */
   reservedFor?: string
   /**
    * Sender of transaction - needs to be owner of NFD
@@ -1329,34 +918,14 @@ export type OfferRequestBody = {
   sender: string
 }
 
-export type Pagination = {
-  nextToken?: string
-  prevToken?: string
-}
-
-export type Participant = {
-  activeNFD?: UserActiveNfd
-  algoAccount: string
-  uid: string
-}
-
-export type PostDmEvent = {
-  /**
-   * array of media ids to attach to message
-   */
-  attachments?: Array<string>
-  conversationId: string
-  /**
-   * An Algorand Account address
-   */
-  recipient: string
-  /**
-   * Text of message to send
-   */
-  text: string
-}
-
+/**
+ * Request body for postOfferToOwner.
+ */
 export type PostOfferToOwnerRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Note to pass along to the NFD owner.  Must be provided but can be blank
    */
@@ -1365,68 +934,41 @@ export type PostOfferToOwnerRequestBody = {
    * Amount in microAlgo being offered to the NFD owner
    */
   offer: number
+  /**
+   * An Algorand Account address
+   */
   sender: string
 }
 
-export type PostReactionEvent = {
-  conversationId: string
-  /**
-   * message id to add/update reaction on
-   */
-  id: string
-  /**
-   * emoji to add as reaction - set as blank to remove reaction
-   */
-  reaction: string
-}
-
-export type PostRoomPostEvent = {
-  /**
-   * array of media ids to attach to message
-   */
-  attachments?: Array<string>
-  conversationId: string
-  /**
-   * ID of post being replied to
-   */
-  replyTo?: string
-  /**
-   * Text of message to send
-   */
-  text: string
-}
-
+/**
+ * Request body for purchase.
+ */
 export type PurchaseRequestBody = {
+  /**
+   * An Algorand Account address
+   */
   buyer: string
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Amount in microAlgo to purchase/claim the NFD for
    */
   offer: number
 }
 
+/**
+ * The rate limit per minute for this operation (IP or Account) has been reached
+ */
 export type RateLimited = {
   limit: number
   secsRemaining: number
 }
 
 /**
- * Reaction to a message
+ * Request body for renew.
  */
-export type Reaction = {
-  conversationId: string
-  reaction: string
-  reactionToId: string
-  senderUid: string
-}
-
-/**
- * Reaction Response in ack data event
- */
-export type ReactionDataResp = {
-  conversationId: string
-  reactionToId: string
-}
-
 export type RenewRequestBody = {
   /**
    * Offer price in ALGO. Expiration time set prorated based on amount paid vs fixed per-year cost when years argument is used
@@ -1436,6 +978,13 @@ export type RenewRequestBody = {
    * Address paying/signing for minting transaction
    */
   buyer: string
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
+   * Name of a NFD, alphanumeric only or emojis/alphanumeric
+   */
   name: string
   /**
    * Number of years until expiration, 1 yr minimum, 20 max, extending renewal date - sets price in multiples of 1 year. If not current owner and expired, only 1 year is allowed
@@ -1443,94 +992,28 @@ export type RenewRequestBody = {
   years?: number
 }
 
+/**
+ * Request body for rescindOffer.
+ */
 export type RescindOfferRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Sender of transaction - needs to be owner of NFD
    */
   sender: string
 }
 
-export type RoomConversation = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  meta?: Pagination
-  msgs: Array<RoomPost>
-}
-
-export type RoomConversations = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  conversations: Array<RoomPostWithState>
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  meta?: Pagination
-}
-
-export type RoomParticipants = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  meta?: Pagination
-  participants: Array<Participant>
-}
-
 /**
- * Room Post
+ * Request body for segmentLock.
  */
-export type RoomPost = {
-  attachments?: Array<Attachment>
-  conversationId: string
-  createdAt: string
-  hasAttachments?: boolean
-  id: string
-  reactions?: Array<Reaction>
-  replyTo?: RoomPost
-  senderUid: string
-  text: string
-}
-
-/**
- * Room Post Response in ack data event
- */
-export type RoomPostDataResp = {
-  conversationId: string
-  id: string
-}
-
-export type RoomPostWithState = {
-  conversation: ConversationDetails
-  latestPost?: RoomPost
-  state: ConversationState
-}
-
 export type SegmentLockRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Whether to lock (true), or unlock (false)
    */
@@ -1545,6 +1028,9 @@ export type SegmentLockRequestBody = {
   sender: string
 }
 
+/**
+ * Request body for sendFromVault.
+ */
 export type SendFromVaultRequestBody = {
   /**
    * Base amount (in base units of specified asset - so decimals must be considered) of asset to send.   If multiple assets are specified, amount is should be 0 as ALL of each are sent and closed out
@@ -1558,6 +1044,10 @@ export type SendFromVaultRequestBody = {
    * Algorand ASA IDs to transfer FROM vault - use asset 0 to send ALGO.  Specifying multiple assets means ALL of each are sent and amount is ignored. If receiver is a vault and needs to opt-in, then need MBR/opt-in pairs (5 pairs - 8  opt-ins each - 40 assets), then 6 send calls of 7 assets w/ 5 at end for total of 40.  If receiver is already opted-in, then 112 (7 per txn, 16 tnxs) is max.
    */
   assets: Array<number>
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   /**
    * Optional note to include in asset send transaction
    */
@@ -1580,6 +1070,9 @@ export type SendFromVaultRequestBody = {
   sender: string
 }
 
+/**
+ * Request body for sendToVault.
+ */
 export type SendToVaultRequestBody = {
   /**
    * Base amount (in base units of specified asset - so decimals must be considered) of asset to send.   If multiple assets specified, amount is ignored and ALL of each are sent
@@ -1594,6 +1087,10 @@ export type SendToVaultRequestBody = {
    */
   assets: Array<number>
   /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
    * Optional note to include in asset send transaction
    */
   note?: string
@@ -1601,82 +1098,28 @@ export type SendToVaultRequestBody = {
    * Whether to only opt-in to the asset, instead of including asset transfer txn
    */
   optInOnly: boolean
+  /**
+   * An Algorand Account address
+   */
   sender: string
 }
 
+/**
+ * Request body for setPrimaryAddress.
+ */
 export type SetPrimaryAddressRequestBody = {
   /**
    * The address (already linked) to make primary - swapping into position if necessary
    */
   address: string
   /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
    * Address that will be signing the returned transactions.  Should be owner of NFD
    */
   sender: string
-}
-
-export type StreamingCmdAck = {
-  data?: StreamingDataResponse
-  /**
-   * Request ID from event this ack corresponds to
-   */
-  requestId: string
-}
-
-export type StreamingDataResponse = {
-  conversation?: ConversationEvent
-  dm?: DmDataResp
-  error?: ErrorResponse
-  reaction?: ReactionDataResp
-}
-
-export type StreamingDataRoomPostResponse = {
-  conversation?: ConversationEvent
-  error?: ErrorResponse
-  post?: RoomPostDataResp
-  reaction?: ReactionDataResp
-}
-
-export type StreamingDmEvent = {
-  control?: ControlEvent
-  dm?: PostDmEvent
-  reaction?: PostReactionEvent
-  /**
-   * ID for this event, returned in errors if this request fails
-   */
-  requestId: string
-}
-
-export type StreamingDmEventResponse = {
-  ack?: StreamingCmdAck
-  control?: ControlNotification
-  dm?: Dm
-  reaction?: Reaction
-}
-
-export type StreamingRoomPostCmdAck = {
-  data?: StreamingDataRoomPostResponse
-  /**
-   * Request ID from event this ack corresponds to
-   */
-  requestId: string
-}
-
-export type StreamingRoomPostEvent = {
-  control?: ControlEvent
-  post?: PostRoomPostEvent
-  reaction?: PostReactionEvent
-  /**
-   * ID for this event, returned in errors if this request fails
-   */
-  requestId: string
-}
-
-export type StreamingRoomPostEventResponse = {
-  ack?: StreamingRoomPostCmdAck
-  control?: ControlNotification
-  post?: RoomPost
-  reaction?: Reaction
 }
 
 export type TotalsOkResponseBody = {
@@ -1739,36 +1182,31 @@ export type TwitterRecord = {
 }
 
 /**
- * Collection of Twitter records
+ * Request body for unlinkAddress.
  */
-export type TwitterRecords = {
-  /**
-   * Cache-Control header
-   */
-  'cache-control'?: string
-  /**
-   * ETag
-   */
-  etag?: string
-  /**
-   * Not returned, used in tagging for response to indicate if-none-match etag matched
-   */
-  'match-check'?: string
-  results: Array<TwitterRecord>
-}
-
 export type UnlinkAddressRequestBody = {
   /**
    * Address(es) to unlink from the NFD (must be able to sign for it)
    */
   address: Array<string>
   /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
+  /**
    * Address that will be signing the returned transactions.  Should be owner of NFD
    */
   sender: string
 }
 
+/**
+ * Request body for updatePartial.
+ */
 export type UpdatePartialRequestBody = {
+  /**
+   * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+   */
+  falconSigner?: boolean
   properties: NfdProperties
   /**
    * Address that will be signing the returned transactions.  Should be owner of NFD
@@ -1776,25 +1214,9 @@ export type UpdatePartialRequestBody = {
   sender: string
 }
 
-export type UserActiveNfd = {
-  /**
-   * activation time stamp
-   */
-  activatedAt: string
-  /**
-   * nfd app id
-   */
-  appID: number
-  /**
-   * nfd name
-   */
-  name: string
-  /**
-   * owner of the application
-   */
-  owner: string
-}
-
+/**
+ * Request body for verifyConfirm.
+ */
 export type VerifyConfirmRequestBody = {
   /**
    * Challenge value, optional depending on verification type
@@ -1810,19 +1232,8 @@ export type VerifyConfirmResponseBody = {
 }
 
 /**
- * Verification request response
+ * Request body for verifyRequest.
  */
-export type VerifyRequest = {
-  /**
-   * The data to use as a challenge, specific ot each type.  The UI will provide instructions
-   */
-  challenge?: string
-  /**
-   * Array of unsigned and/or signed grouped transactions to sign/submit prior to verification being allowed
-   */
-  transactions?: string
-}
-
 export type VerifyRequestRequestBody = {
   /**
    * User defined field name to verify
@@ -1835,6 +1246,9 @@ export type VerifyRequestRequestBody = {
     | 'email'
     | 'avatar'
     | 'banner'
+  /**
+   * Name of a NFD, alphanumeric only or emojis/alphanumeric
+   */
   name: string
   /**
    * Sender of transaction - needs to be owner of NFD
@@ -1929,6 +1343,8 @@ export type NfdGetNfdData = {
 
 export type NfdGetNfdErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -1993,6 +1409,8 @@ export type NfdActivityData = {
 
 export type NfdActivityErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2033,11 +1451,11 @@ export type NfdAnalyticsData = {
      */
     name?: string
     /**
-     * An Algorand Account address
+     * Buyer address to filter on
      */
     buyer?: string
     /**
-     * An Algorand Account address
+     * Seller address to filter on
      */
     seller?: string
     /**
@@ -2119,6 +1537,8 @@ export type NfdAnalyticsData = {
 
 export type NfdAnalyticsErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2138,7 +1558,7 @@ export type NfdAnalyticsResponses = {
   /**
    * OK response.
    */
-  200: NfdAnalyticRecords2
+  200: NfdAnalyticRecords
 }
 
 export type NfdAnalyticsResponse =
@@ -2164,6 +1584,8 @@ export type NfdBadgesData = {
 
 export type NfdBadgesErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2207,6 +1629,8 @@ export type NfdBlueskyLeadersData = {
 
 export type NfdBlueskyLeadersErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2274,11 +1698,11 @@ export type NfdBrowseData = {
      */
     traits?: Array<'emoji' | 'pristine' | 'segment'>
     /**
-     * An Algorand Account address
+     * An Algorand account address to find all NFDs owned by that address
      */
     owner?: string
     /**
-     * An Algorand Account address
+     * An Algorand account address to find all NFDs reserved for that address
      */
     reservedFor?: string
     /**
@@ -2346,6 +1770,8 @@ export type NfdBrowseData = {
 
 export type NfdBrowseErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2365,7 +1791,7 @@ export type NfdBrowseResponses = {
   /**
    * OK response.
    */
-  200: NfdRecordCollection
+  200: NfdRecordResponseCollection
 }
 
 export type NfdBrowseResponse = NfdBrowseResponses[keyof NfdBrowseResponses]
@@ -2390,6 +1816,8 @@ export type NfdConsensusLeadersData = {
 
 export type NfdConsensusLeadersErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2431,6 +1859,8 @@ export type NfdConsensusMetricsData = {
 
 export type NfdConsensusMetricsErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2462,6 +1892,9 @@ export type NfdConsensusMetricsResponse =
   NfdConsensusMetricsResponses[keyof NfdConsensusMetricsResponses]
 
 export type NfdContractLockData = {
+  /**
+   * Request body for contractLock.
+   */
   body: ContractLockRequestBody
   path: {
     /**
@@ -2475,6 +1908,8 @@ export type NfdContractLockData = {
 
 export type NfdContractLockErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2502,6 +1937,9 @@ export type NfdContractLockResponse =
   NfdContractLockResponses[keyof NfdContractLockResponses]
 
 export type NfdContractUpgradeData = {
+  /**
+   * Request body for contractUpgrade.
+   */
   body: RescindOfferRequestBody
   path: {
     /**
@@ -2515,6 +1953,8 @@ export type NfdContractUpgradeData = {
 
 export type NfdContractUpgradeErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2559,6 +1999,8 @@ export type NfdDonationsData = {
 
 export type NfdDonationsErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2594,7 +2036,7 @@ export type NfdGetQuoteData = {
   }
   query: {
     /**
-     * An Algorand Account address
+     * Address requesting price. Optional, but important when getting quote on existing nfd that is expired. If expired, then owner can renew for base price, but if not existing (but expired) owner, then the price is reverse-auction format over 28 days.
      */
     buyer: string
   }
@@ -2603,10 +2045,16 @@ export type NfdGetQuoteData = {
 
 export type NfdGetQuoteErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * segmentLocked: parent segment is locked and segments off of it can only be minted by its owner
+   *
+   * segmentNotSupported: parent segment isn't at contract version supporting segments
+   *
    * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
    */
   403: Error
@@ -2646,6 +2094,8 @@ export type NfdIsValidNfdData = {
 
 export type NfdIsValidNfdErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2685,6 +2135,8 @@ export type NfdIsValidAsaData = {
 
 export type NfdIsValidAsaErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2711,6 +2163,9 @@ export type NfdIsValidAsaResponse =
   NfdIsValidAsaResponses[keyof NfdIsValidAsaResponses]
 
 export type NfdLinkAddressData = {
+  /**
+   * Request body for linkAddress.
+   */
   body: LinkAddressRequestBody
   path: {
     /**
@@ -2724,6 +2179,10 @@ export type NfdLinkAddressData = {
 
 export type NfdLinkAddressErrors = {
   /**
+   * tooManyLinks: The number of addresses (per NFD) or NFDs (per address) would exceed the current maximum limit of 24
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2755,6 +2214,9 @@ export type NfdLinkAddressResponse =
   NfdLinkAddressResponses[keyof NfdLinkAddressResponses]
 
 export type NfdUnlinkAddressData = {
+  /**
+   * Request body for unlinkAddress.
+   */
   body: UnlinkAddressRequestBody
   path: {
     /**
@@ -2768,6 +2230,8 @@ export type NfdUnlinkAddressData = {
 
 export type NfdUnlinkAddressErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2799,6 +2263,9 @@ export type NfdUnlinkAddressResponse =
   NfdUnlinkAddressResponses[keyof NfdUnlinkAddressResponses]
 
 export type NfdSetPrimaryAddressData = {
+  /**
+   * Request body for setPrimaryAddress.
+   */
   body: SetPrimaryAddressRequestBody
   path: {
     /**
@@ -2812,6 +2279,8 @@ export type NfdSetPrimaryAddressData = {
 
 export type NfdSetPrimaryAddressErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2843,6 +2312,9 @@ export type NfdSetPrimaryAddressResponse =
   NfdSetPrimaryAddressResponses[keyof NfdSetPrimaryAddressResponses]
 
 export type NfdSetPrimaryNfdData = {
+  /**
+   * Request body for setPrimaryNFD.
+   */
   body: SetPrimaryAddressRequestBody
   path: {
     /**
@@ -2856,6 +2328,8 @@ export type NfdSetPrimaryNfdData = {
 
 export type NfdSetPrimaryNfdErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2914,6 +2388,10 @@ export type NfdGetLookupData = {
 
 export type NfdGetLookupErrors = {
   /**
+   * missingParams: one or more parameters were missing
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -2942,6 +2420,9 @@ export type NfdGetLookupResponse =
   NfdGetLookupResponses[keyof NfdGetLookupResponses]
 
 export type NfdMintData = {
+  /**
+   * Request body for mint.
+   */
   body: MintRequestBody
   path?: never
   query?: never
@@ -2950,10 +2431,24 @@ export type NfdMintData = {
 
 export type NfdMintErrors = {
   /**
+   * alreadyExists: NFD already exists
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * cantBuy: NFD can't be purchased and can only be offered through auctions or special unlocks
+   *
+   * segmentDenied: segmenting isn't allowed in this operation
+   *
+   * segmentInvalid: parent segment name isn't valid for minting
+   *
+   * segmentLocked: parent segment is locked and segments off of it can only be minted by its owner
+   *
+   * segmentNotSupported: parent segment isn't at contract version supporting segments
+   *
    * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
    */
   403: Error
@@ -2992,6 +2487,8 @@ export type NfdGetNameSigData = {
 
 export type NfdGetNameSigErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3018,6 +2515,9 @@ export type NfdGetNameSigResponse =
   NfdGetNameSigResponses[keyof NfdGetNameSigResponses]
 
 export type NfdOfferData = {
+  /**
+   * Request body for offer.
+   */
   body: OfferRequestBody
   path: {
     /**
@@ -3031,6 +2531,8 @@ export type NfdOfferData = {
 
 export type NfdOfferErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3064,6 +2566,9 @@ export type NfdOfferResponses = {
 export type NfdOfferResponse = NfdOfferResponses[keyof NfdOfferResponses]
 
 export type NfdPostOfferToOwnerData = {
+  /**
+   * Request body for postOfferToOwner.
+   */
   body: PostOfferToOwnerRequestBody
   path: {
     /**
@@ -3077,6 +2582,8 @@ export type NfdPostOfferToOwnerData = {
 
 export type NfdPostOfferToOwnerErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3104,6 +2611,9 @@ export type NfdPostOfferToOwnerResponse =
   NfdPostOfferToOwnerResponses[keyof NfdPostOfferToOwnerResponses]
 
 export type NfdPurchaseData = {
+  /**
+   * Request body for purchase.
+   */
   body: PurchaseRequestBody
   path: {
     /**
@@ -3117,6 +2627,12 @@ export type NfdPurchaseData = {
 
 export type NfdPurchaseErrors = {
   /**
+   * notForSale: NFD cannot be purchased or is no longer for sale
+   *
+   * offerTooLow: NFD offer price is below asking price
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3143,6 +2659,9 @@ export type NfdPurchaseResponse =
   NfdPurchaseResponses[keyof NfdPurchaseResponses]
 
 export type NfdRenewData = {
+  /**
+   * Request body for renew.
+   */
   body: RenewRequestBody
   path?: never
   query?: never
@@ -3151,6 +2670,8 @@ export type NfdRenewData = {
 
 export type NfdRenewErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3180,6 +2701,9 @@ export type NfdRenewResponses = {
 export type NfdRenewResponse = NfdRenewResponses[keyof NfdRenewResponses]
 
 export type NfdRescindOfferData = {
+  /**
+   * Request body for rescindOffer.
+   */
   body: RescindOfferRequestBody
   path: {
     /**
@@ -3193,6 +2717,8 @@ export type NfdRescindOfferData = {
 
 export type NfdRescindOfferErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3233,6 +2759,8 @@ export type NfdGetRevAddressSigData = {
 
 export type NfdGetRevAddressSigErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3274,6 +2802,8 @@ export type NfdSegmentLeadersData = {
 
 export type NfdSegmentLeadersErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3294,13 +2824,16 @@ export type NfdSegmentLeadersResponses = {
   /**
    * OK response.
    */
-  200: NfdRecordCollection
+  200: NfdRecordResponseCollection
 }
 
 export type NfdSegmentLeadersResponse =
   NfdSegmentLeadersResponses[keyof NfdSegmentLeadersResponses]
 
 export type NfdSegmentLockData = {
+  /**
+   * Request body for segmentLock.
+   */
   body: SegmentLockRequestBody
   path: {
     /**
@@ -3314,10 +2847,14 @@ export type NfdSegmentLockData = {
 
 export type NfdSegmentLockErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * segmentInvalid: parent segment name isn't valid for minting
+   *
    * segmentPriceTooLow: segment price doesn't meet minimum required price
    */
   403: Error
@@ -3362,7 +2899,7 @@ export type NfdSuggestData = {
      */
     view?: 'brief' | 'full'
     /**
-     * An Algorand Account address
+     * Expected buyer of name.  Used for segment minting as additional check on availability of mint
      */
     buyer: string
   }
@@ -3371,10 +2908,16 @@ export type NfdSuggestData = {
 
 export type NfdSuggestErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * segmentInvalidParent: parent root name isn't valid / doesn't exist
+   *
+   * segmentLocked: parent segment is locked and segments off of it can only be minted by its owner
+   *
    * segmentNotSupported: parent segment isn't at contract version supporting segments
    */
   403: Error
@@ -3394,7 +2937,7 @@ export type NfdSuggestResponses = {
   /**
    * OK response.
    */
-  200: NfdRecordCollection
+  200: NfdRecordResponseCollection
 }
 
 export type NfdSuggestResponse = NfdSuggestResponses[keyof NfdSuggestResponses]
@@ -3414,6 +2957,8 @@ export type NfdTotalsData = {
 
 export type NfdTotalsErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3453,6 +2998,8 @@ export type NfdTwitterLeadersData = {
 
 export type NfdTwitterLeadersErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3480,6 +3027,9 @@ export type NfdTwitterLeadersResponse =
   NfdTwitterLeadersResponses[keyof NfdTwitterLeadersResponses]
 
 export type NfdUpdatePartialData = {
+  /**
+   * Request body for updatePartial.
+   */
   body: UpdatePartialRequestBody
   path: {
     /**
@@ -3493,10 +3043,20 @@ export type NfdUpdatePartialData = {
 
 export type NfdUpdatePartialErrors = {
   /**
+   * invalidCA: An invalid Crypto Address was specified in a field to update.
+   *
+   * nothingToUpdate: No fields were specified to update
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * mixedFieldTypes: You can't mix user defined and verified fields in a single update call.  Verified fields must be set individually.
+   *
+   * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
+   *
    * invalidFieldSet: You can only set user-defined properties, or clear verified properties
    */
   403: Error
@@ -3528,6 +3088,9 @@ export type NfdUpdatePartialResponse =
   NfdUpdatePartialResponses[keyof NfdUpdatePartialResponses]
 
 export type NfdUpdateAllData = {
+  /**
+   * Request body for updateAll.
+   */
   body: UpdatePartialRequestBody
   path: {
     /**
@@ -3541,10 +3104,20 @@ export type NfdUpdateAllData = {
 
 export type NfdUpdateAllErrors = {
   /**
+   * invalidCA: An invalid Crypto Address was specified in a field to update.
+   *
+   * nothingToUpdate: No fields were specified to update
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * mixedFieldTypes: You can't mix user defined and verified fields in a single update call.  Verified fields must be set individually.
+   *
+   * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
+   *
    * invalidFieldSet: You can only set user-defined properties, or clear verified properties
    */
   403: Error
@@ -3582,7 +3155,7 @@ export type NfdUpdateImageData = {
      */
     name: string
     /**
-     * An Algorand Account address
+     * Address that will be signing the returned transactions.  Should be owner of NFD
      */
     sender: string
     /**
@@ -3595,12 +3168,18 @@ export type NfdUpdateImageData = {
      * Whether to return transactions to sign to update the specified image attribute within the NFD
      */
     wantTxn?: boolean
+    /**
+     * Whether the account signing the returned unsigned transactions has a Falcon key. If true, each unsigned transaction's fee includes the 2000 microAlgo more (two more minimum fees) a Falcon signature costs
+     */
+    falconSigner?: boolean
   }
   url: '/nfd/updateImage/{name}/{sender}/{which}'
 }
 
 export type NfdUpdateImageErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3663,6 +3242,10 @@ export type NfdGetNfdsForAddressesV2Data = {
 
 export type NfdGetNfdsForAddressesV2Errors = {
   /**
+   * missingParams: one or more parameters were missing
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3705,6 +3288,8 @@ export type NfdDonationLeadersV2Data = {
 
 export type NfdDonationLeadersV2Errors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3740,6 +3325,8 @@ export type NfdDonationListV2Data = {
 
 export type NfdDonationListV2Errors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3807,11 +3394,11 @@ export type NfdSearchV2Data = {
      */
     traits?: Array<'emoji' | 'pristine' | 'segment'>
     /**
-     * An Algorand Account address
+     * An Algorand account address to find all NFDs owned by that address
      */
     owner?: string
     /**
-     * An Algorand Account address
+     * An Algorand account address to find all NFDs reserved for that address
      */
     reservedFor?: string
     /**
@@ -3906,6 +3493,8 @@ export type NfdSearchV2Data = {
 
 export type NfdSearchV2Errors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -3932,6 +3521,9 @@ export type NfdSearchV2Response =
   NfdSearchV2Responses[keyof NfdSearchV2Responses]
 
 export type NfdContractUpgradeV3Data = {
+  /**
+   * Request body for ContractUpgradeV3.
+   */
   body: RescindOfferRequestBody
   path: {
     /**
@@ -3945,10 +3537,14 @@ export type NfdContractUpgradeV3Data = {
 
 export type NfdContractUpgradeV3Errors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * upgradeRequired: The NFD contract needs upgraded to 2.11 before this operation will be allowed
+   *
    * upgradeNotNeeded: The NFD contract doesn't need upgraded
    */
   403: Error
@@ -3976,6 +3572,9 @@ export type NfdContractUpgradeV3Response =
   NfdContractUpgradeV3Responses[keyof NfdContractUpgradeV3Responses]
 
 export type NfdVaultOptInLockData = {
+  /**
+   * Request body for vaultOptInLock.
+   */
   body: ContractLockRequestBody
   path: {
     /**
@@ -3989,6 +3588,8 @@ export type NfdVaultOptInLockData = {
 
 export type NfdVaultOptInLockErrors = {
   /**
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -4016,6 +3617,9 @@ export type NfdVaultOptInLockResponse =
   NfdVaultOptInLockResponses[keyof NfdVaultOptInLockResponses]
 
 export type NfdSendFromVaultData = {
+  /**
+   * Request body for sendFromVault.
+   */
   body: SendFromVaultRequestBody
   path: {
     /**
@@ -4029,10 +3633,22 @@ export type NfdSendFromVaultData = {
 
 export type NfdSendFromVaultErrors = {
   /**
+   * invalidAsset: the specified asset isn't valid
+   *
+   * receiverNotOptedIn: the receiving account isn't opted in to the asset
+   *
+   * insufficientBalance: unable to send specified amount - more than exists or that can be sent
+   *
+   * amountNotProvided: Bad Request response.
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * vaultLocked: the target vault is locked, doesn't already have this asset, and won't accept it
+   *
    * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
    */
   403: Error
@@ -4060,6 +3676,9 @@ export type NfdSendFromVaultResponse =
   NfdSendFromVaultResponses[keyof NfdSendFromVaultResponses]
 
 export type NfdSendToVaultData = {
+  /**
+   * Request body for sendToVault.
+   */
   body: SendToVaultRequestBody
   path: {
     /**
@@ -4073,10 +3692,18 @@ export type NfdSendToVaultData = {
 
 export type NfdSendToVaultErrors = {
   /**
+   * invalidAsset: the specified asset isn't valid
+   *
+   * amountNotProvided: Bad Request response.
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
   /**
+   * vaultLocked: the vault is locked, doesn't already have this asset, and won't accept it
+   *
    * upgradeRequired: The NFD contract needs upgraded before this operation will be allowed
    */
   403: Error
@@ -4108,6 +3735,9 @@ export type NfdSendToVaultResponse =
   NfdSendToVaultResponses[keyof NfdSendToVaultResponses]
 
 export type NfdVerifyConfirmData = {
+  /**
+   * Request body for verifyConfirm.
+   */
   body: VerifyConfirmRequestBody
   path: {
     /**
@@ -4121,6 +3751,20 @@ export type NfdVerifyConfirmData = {
 
 export type NfdVerifyConfirmErrors = {
   /**
+   * verifyFailed: Bad Request response.
+   *
+   * verifyAssetMissing: Bad Request response.
+   *
+   * verifyTimeout: Bad Request response.
+   *
+   * verifyInvalidDomain: Bad Request response.
+   *
+   * verifyAlreadyVerified: the specified field has already been verified.  Clear the verified field to change it
+   *
+   * noNFDNIdentity: A nostr pubkey hasn't been verified for this NFD
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
@@ -4152,6 +3796,9 @@ export type NfdVerifyConfirmResponse =
   NfdVerifyConfirmResponses[keyof NfdVerifyConfirmResponses]
 
 export type NfdVerifyRequestData = {
+  /**
+   * Request body for verifyRequest.
+   */
   body: VerifyRequestRequestBody
   path?: never
   query?: never
@@ -4160,6 +3807,14 @@ export type NfdVerifyRequestData = {
 
 export type NfdVerifyRequestErrors = {
   /**
+   * verifyAlreadyRequested: Bad Request response.
+   *
+   * verifyInvalidFieldFormat: Bad Request response.
+   *
+   * verifyFieldEmpty: the field to verify has no value
+   *
+   * invalidName: invalidName is returned for NFD names that aren't valid.  NFD names must consist only of emojis, lowercase a-z, 0-9 digits, all ending in .algo
+   *
    * invalidAddress: invalidAddress is returned for an Algorand address that doesn't appear to be valid
    */
   400: Error
