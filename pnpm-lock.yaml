@@ -167,6 +167,9 @@ importers:
       '@galaxypay/use-wallet-lute':
         specifier: ^1.1.0
         version: 1.1.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)
+      '@perawallet/use-wallet-pera':
+        specifier: ^1.0.0
+        version: 1.0.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)
       '@txnlab/nfd-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -226,6 +229,9 @@ importers:
       '@galaxypay/use-wallet-lute':
         specifier: ^1.1.0
         version: 1.1.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)
+      '@perawallet/use-wallet-pera':
+        specifier: ^1.0.0
+        version: 1.0.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)
       '@txnlab/nfd-sdk':
         specifier: workspace:*
         version: link:../../packages/sdk
@@ -988,6 +994,9 @@ packages:
     resolution: {integrity: sha512-43/qtrDUokr7LJqoF2c3+RInu/t4zfrpYdoSDfYyhg52rwLV6TnOvdG4fXm7IkSB3wErkcmJS9iEhjVtOSEjjA==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
+  '@evanhahn/lottie-web-light@5.8.1':
+    resolution: {integrity: sha512-U0G1tt3/UEYnyCNNslWPi1dB7X1xQ9aoSip+B3GTKO/Bns8yz/p39vBkRSN9d25nkbHuCsbjky2coQftj5YVKw==}
+
   '@galaxypay/lute-connect@3.3.2':
     resolution: {integrity: sha512-KYrfkpiRT7cyLg3BzAPsvePMSgyRYFaz14AXx2tuo0K5/saUeTGo2JQIjcR4ZR3Ro0JsGGmc7PZqRBzyI85p+Q==}
 
@@ -1125,6 +1134,14 @@ packages:
       '@emnapi/core': ^1.7.1 || ^2.0.0-alpha.4
       '@emnapi/runtime': ^1.7.1 || ^2.0.0-alpha.4
 
+  '@noble/ciphers@2.4.0':
+    resolution: {integrity: sha512-AnjFn0Jv92laAkvMrghlFZq4qQCIN/4DxFV/eooqtC2YTjB7kBeLMS2T9KJX4Dn+ZVXLOwK0lSgqDtx9gvxtiw==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.4.0':
+    resolution: {integrity: sha512-X5XaVWZIBCT7HHZGm5I7ZQXDwLG+bGXuSrMQAW+7Zvl87h1kmc1ZB1VSRJcpUfoUrGQp4Fkoxm5kZ+Ms+aW+eA==}
+    engines: {node: '>= 20.19.0'}
+
   '@octokit/auth-token@6.0.0':
     resolution: {integrity: sha512-P4YJBPdPSpWTQ1NU4XYdvHvXJJDxM6YwpS0FZHRgP7YFkdVxsWcpWGy/NVqlAA7PcPCnMacXlRm1y2PFZRWL/w==}
     engines: {node: '>= 20'}
@@ -1178,6 +1195,22 @@ packages:
 
   '@octokit/types@17.0.0':
     resolution: {integrity: sha512-ByP1v7YL5SMveFPP7+sj0/ZuWCOOg/Chs4NafOMpq6WNIM/hdGY0S7C0TCGDBWu1aGmOxmUIhMx3cO+IdwYZ1Q==}
+
+  '@perawallet/connect@1.7.0':
+    resolution: {integrity: sha512-qoNOBlWHzUSV6fuot1NR7h+dLQpBXgAAMcfXjcjuY3+obalDpXzfxgdYT3v/mX9HUk9XPUohPtxU58N76uvfJg==}
+    peerDependencies:
+      algosdk: ^3.5.2
+
+  '@perawallet/use-wallet-pera@1.0.0':
+    resolution: {integrity: sha512-zrGKaov2RzaSLoMJndvOvNYrbMvsL++QCbCPFykFPan8TN4W/P67/wjarDwr8PbZ0kImsSW4TPHM03huyh0Flg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@txnlab/use-wallet': ^5.0.0
+      algosdk: ^3.5.2
+
+  '@perawallet/walletconnect@1.0.2':
+    resolution: {integrity: sha512-HJoN0XvnAhAXYNu0UV0FVDmYxzPEB4YWvwQ0o/JIdZFqFOdM7rZ+zlZq/+wdTICkxrLe35i1Zol59ycN3LKcvg==}
+    engines: {node: '>=22'}
 
   '@pkgjs/parseargs@0.11.0':
     resolution: {integrity: sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg==}
@@ -2051,6 +2084,9 @@ packages:
 
   bottleneck@2.19.5:
     resolution: {integrity: sha512-VHiNCbI1lKdl44tGrhNfU3lup0Tj/ZBMJB5/2ZbNXRCPuRCO7ed2mgcK4r17y+KB2EfuYuRaVlwNbAeaWGSpbw==}
+
+  bowser@2.11.0:
+    resolution: {integrity: sha512-AlcaJBi/pqqJBIQ8U9Mcpc9i8Aqxn88Skv5d+xBX006BY5u8N3mGLHa5Lgppa7L/HfwgwLgZ6NYs+Ag6uUmJRA==}
 
   brace-expansion@1.1.18:
     resolution: {integrity: sha512-Edep/X9fGqVNmzKBVsDYIOtD+z1tuezV70LBjdCst9Tqu76lsnvRiZ6oTic1n+/BIwX6QDGAO94PN4N2SADvtw==}
@@ -4173,6 +4209,12 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
+  qr-code-styling@1.6.0-rc.1:
+    resolution: {integrity: sha512-ModRIiW6oUnsP18QzrRYZSc/CFKFKIdj7pUs57AEVH20ajlglRpN3HukjHk0UbNMTlKGuaYl7Gt6/O5Gg2NU2Q==}
+
+  qrcode-generator@1.5.2:
+    resolution: {integrity: sha512-pItrW0Z9HnDBnFmgiNrY1uxRdri32Uh9EjNYLPVC2zZ3ZRIIEqBoDgm4DkvDwNNDHTK7FNkmr8zAa77BYc9xNw==}
+
   qs@6.15.3:
     resolution: {integrity: sha512-O9gl3zCl5h5blw1KGUzQKhA5oUXSl8rwUIM5o0S3nCXMliSvy5Dzx7/DJcI+SwgICv+IneSZwhBh1oSyEHA71A==}
     engines: {node: '>=0.6'}
@@ -4719,6 +4761,9 @@ packages:
       typescript:
         optional: true
 
+  tslib@1.14.1:
+    resolution: {integrity: sha512-Xni35NKzjgMrwevysHTCArtLDpPvye8zV/0E4EyYn43P7/7qvQwPh9BGkHewbMulVntbigmcT7rdX3BNo9wRJg==}
+
   tslib@2.8.1:
     resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
@@ -4733,6 +4778,9 @@ packages:
   tunnel@0.0.6:
     resolution: {integrity: sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg==}
     engines: {node: '>=0.6.11 <=0.7.0 || >=0.7.3'}
+
+  tweetnacl-ts@1.0.3:
+    resolution: {integrity: sha512-C5I/dWf6xjAXaCDlf84T4HvozU/8ycAlq5WRllF1hAeeq5390tfXD+bNas5bhEV0HMSOx8bsQYpLjPl8wfnEeQ==}
 
   tweetnacl@1.0.3:
     resolution: {integrity: sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw==}
@@ -5558,6 +5606,8 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
+  '@evanhahn/lottie-web-light@5.8.1': {}
+
   '@galaxypay/lute-connect@3.3.2': {}
 
   '@galaxypay/use-wallet-lute@1.1.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)':
@@ -5760,6 +5810,10 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
+  '@noble/ciphers@2.4.0': {}
+
+  '@noble/hashes@2.4.0': {}
+
   '@octokit/auth-token@6.0.0': {}
 
   '@octokit/core@7.0.7':
@@ -5825,6 +5879,28 @@ snapshots:
   '@octokit/types@17.0.0':
     dependencies:
       '@octokit/openapi-types': 28.0.0
+
+  '@perawallet/connect@1.7.0(algosdk@3.7.0)':
+    dependencies:
+      '@evanhahn/lottie-web-light': 5.8.1
+      '@perawallet/walletconnect': 1.0.2
+      algosdk: 3.7.0
+      bowser: 2.11.0
+      buffer: 6.0.3
+      qr-code-styling: 1.6.0-rc.1
+      tslib: 2.8.1
+      tweetnacl-ts: 1.0.3
+
+  '@perawallet/use-wallet-pera@1.0.0(@txnlab/use-wallet@5.4.3(algosdk@3.7.0))(algosdk@3.7.0)':
+    dependencies:
+      '@perawallet/connect': 1.7.0(algosdk@3.7.0)
+      '@txnlab/use-wallet': 5.4.3(algosdk@3.7.0)
+      algosdk: 3.7.0
+
+  '@perawallet/walletconnect@1.0.2':
+    dependencies:
+      '@noble/ciphers': 2.4.0
+      '@noble/hashes': 2.4.0
 
   '@pkgjs/parseargs@0.11.0':
     optional: true
@@ -6826,6 +6902,8 @@ snapshots:
   bn.js@5.2.5: {}
 
   bottleneck@2.19.5: {}
+
+  bowser@2.11.0: {}
 
   brace-expansion@1.1.18:
     dependencies:
@@ -9103,6 +9181,12 @@ snapshots:
 
   punycode@2.3.1: {}
 
+  qr-code-styling@1.6.0-rc.1:
+    dependencies:
+      qrcode-generator: 1.5.2
+
+  qrcode-generator@1.5.2: {}
+
   qs@6.15.3:
     dependencies:
       es-define-property: 1.0.1
@@ -9756,8 +9840,9 @@ snapshots:
     optionalDependencies:
       typescript: 5.9.3
 
-  tslib@2.8.1:
-    optional: true
+  tslib@1.14.1: {}
+
+  tslib@2.8.1: {}
 
   tsx@4.23.12:
     dependencies:
@@ -9768,6 +9853,10 @@ snapshots:
   tty-browserify@0.0.1: {}
 
   tunnel@0.0.6: {}
+
+  tweetnacl-ts@1.0.3:
+    dependencies:
+      tslib: 1.14.1
 
   tweetnacl@1.0.3: {}
 
