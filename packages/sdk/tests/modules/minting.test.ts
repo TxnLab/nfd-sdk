@@ -91,6 +91,53 @@ describe('MintingModule', () => {
     })
   }
 
+  describe('getMintQuote', () => {
+    const params = { buyer: BUYER_ADDRESS, years: 2 }
+
+    it('quotes no Falcon fee by default', async () => {
+      const quote = await minting.getMintQuote('fresh.algo', params)
+
+      expect(quote.falconSignerFee).toBe(0n)
+      // 2 × 5 ALGO + 1 ALGO carry cost + 10000 mint fee
+      expect(quote.totalPrice).toBe(11_010_000n)
+    })
+
+    it('adds 2000 microAlgo per mint transaction for a Falcon signer', async () => {
+      const quote = await minting.getMintQuote('fresh.algo', {
+        ...params,
+        falconSigner: true,
+      })
+
+      // Six transactions: the payment, four gas calls and mintNfd
+      expect(quote.falconSignerFee).toBe(12_000n)
+      expect(quote.extraFee).toBe(10_000n)
+      expect(quote.totalPrice).toBe(11_022_000n)
+    })
+
+    it('quotes exactly the Falcon fee mint() adds', async () => {
+      const { falconSignerFee } = await minting.getMintQuote('fresh.algo', {
+        ...params,
+        falconSigner: true,
+      })
+
+      const totalFee = () =>
+        builtFees().reduce(
+          (sum, fee) => sum + (fee.staticFee ?? 0n) + fee.extraFee,
+          0n,
+        )
+
+      client.setSigner(BUYER_ADDRESS, signer)
+      await minting.mint('fresh.algo', params)
+      const ed25519 = totalFee()
+
+      vi.clearAllMocks()
+      client.setSigner(BUYER_ADDRESS, signer, { falconSigner: true })
+      await minting.mint('fresh.algo', params)
+
+      expect(totalFee() - ed25519).toBe(falconSignerFee)
+    })
+  })
+
   describe('mint', () => {
     it('pays the price for the years asked plus the carry cost', async () => {
       client.setSigner(BUYER_ADDRESS, signer)

@@ -327,6 +327,16 @@ await nfd
 
 With `falconSigner: true`, every transaction the SDK builds for the signer pays 2000 microAlgo (`FALCON_SIGNER_EXTRA_FEE`) more. This includes a transaction the same signer signs for another address, such as the address being linked. An ed25519 account signing there overpays 2000 microAlgo, so set the flag whenever any account that signs is Falcon. Some wallets don't report the account type, and `getSignatureType` returns `undefined` for them.
 
+Pass the same flag to `getMintQuote` so the quote includes the extra fees. They appear in `falconSignerFee` and are added to `totalPrice`:
+
+```typescript
+const quote = await nfd.getMintQuote('example.algo', {
+  buyer: activeAddress,
+  years: 1,
+  falconSigner,
+})
+```
+
 ## Client Initialization Options
 
 The NFD client can be instantiated in several ways:
