@@ -2,13 +2,13 @@ import { useWallet, type Wallet } from '@txnlab/use-wallet-react'
 import { useState } from 'react'
 
 export const WalletMenu = () => {
-  const { wallets, activeWallet } = useWallet()
+  const { availableWallets, activeWallet } = useWallet()
 
   if (activeWallet) {
     return <ConnectedWallet wallet={activeWallet} />
   }
 
-  return <WalletList wallets={wallets} />
+  return <WalletList wallets={availableWallets} />
 }
 
 const WalletList = ({ wallets }: { wallets: Wallet[] }) => {
