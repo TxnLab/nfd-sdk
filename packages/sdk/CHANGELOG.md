@@ -1,3 +1,10 @@
+# [2.1.0](https://github.com/TxnLab/nfd-sdk/compare/v2.0.1...v2.1.0) (2026-12-04)
+
+
+### Features
+
+* **core:** pay Falcon signature fees when the signer is Falcon ([#29](https://github.com/TxnLab/nfd-sdk/issues/29)) ([8bbaf08](https://github.com/TxnLab/nfd-sdk/commit/8bbaf088b7f4f3dd1bc6b110b7b571b173942f41))
+
 ## [2.0.1](https://github.com/TxnLab/nfd-sdk/compare/v2.0.0...v2.0.1) (2026-08-28)
 
 # [2.0.0](https://github.com/TxnLab/nfd-sdk/compare/v1.1.0...v2.0.0) (2026-08-28)
