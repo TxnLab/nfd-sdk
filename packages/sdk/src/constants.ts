@@ -30,6 +30,16 @@ export const RENEW_STATIC_FEE = 5000n
 export const VAULT_FEE_PER_ASSET = 1000n
 
 /**
+ * Additional fee (in microAlgos) on each transaction a Falcon account signs
+ *
+ * A Falcon (post-quantum) signature costs three minimum fees, against one for
+ * ed25519, so every transaction the signer signs pays two more. The NFD API
+ * adds the same amount to each transaction it returns for the user to sign
+ * when a request sets `falconSigner`.
+ */
+export const FALCON_SIGNER_EXTRA_FEE = 2000n
+
+/**
  * Minimum balance (in microAlgos) the vault needs per asset it opts into
  *
  * `vaultOptIn` verifies that the transaction immediately before it pays the

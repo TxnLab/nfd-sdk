@@ -1,8 +1,12 @@
 import { AlgorandClient } from '@algorandfoundation/algokit-utils'
-import { TransactionSignerAccount } from '@algorandfoundation/algokit-utils/types/account'
+import { AlgoAmount } from '@algorandfoundation/algokit-utils/types/amount'
 import { Address } from 'algosdk'
 
-import { DefaultSender, NfdRegistryId } from '../constants'
+import {
+  DefaultSender,
+  FALCON_SIGNER_EXTRA_FEE,
+  NfdRegistryId,
+} from '../constants'
 import { NfdInstanceClient } from '../contracts/NFDInstanceClient'
 import { NfdRegistryClient } from '../contracts/NFDRegistryClient'
 import { getAllBoxes } from '../utils/internal/boxes'
@@ -12,7 +16,7 @@ import {
 } from '../utils/internal/registry-box'
 import { isValidName } from '../utils/nfd'
 
-import type { NfdClient } from '../client'
+import type { NfdClient, NfdSignerAccount } from '../client'
 import type { Constraints } from '../contracts/NFDRegistryClient'
 import type { AppBox } from '../utils/internal/boxes'
 
@@ -43,8 +47,47 @@ export abstract class BaseModule {
    * Get the current signer
    * @returns The current signer or null if not set
    */
-  protected getSigner(): TransactionSignerAccount | null {
+  protected getSigner(): NfdSignerAccount | null {
     return this.client.signer
+  }
+
+  /**
+   * The fee a transaction the signer signs pays beyond what it would for an
+   * ed25519 signer: {@link FALCON_SIGNER_EXTRA_FEE} for a Falcon signer,
+   * otherwise nothing
+   */
+  protected signerExtraFee(): bigint {
+    return this.getSigner()?.falconSigner ? FALCON_SIGNER_EXTRA_FEE : 0n
+  }
+
+  /**
+   * The static fee for a transaction the signer signs: the fee an ed25519
+   * signer would pay, plus what the signer's signature type adds
+   *
+   * Use for transactions sent with `staticFee`. Inner transactions are paid
+   * from `fee` as before; the addition only covers the outer signature.
+   *
+   * @param fee - The static fee an ed25519 signer pays, in microAlgos
+   * @returns The static fee to send the transaction with
+   */
+  protected signerStaticFee(fee: bigint | number): AlgoAmount {
+    return AlgoAmount.MicroAlgos(BigInt(fee) + this.signerExtraFee())
+  }
+
+  /**
+   * Fee params for a transaction the signer signs that is sent without a
+   * static fee (payments, asset transfers, and app calls that take the
+   * suggested fee), to spread into its params
+   *
+   * Empty for an ed25519 signer, so those transactions are built exactly as
+   * before. algokit-utils rejects `extraFee` alongside `staticFee`, so a
+   * transaction with a static fee takes {@link signerStaticFee} instead.
+   *
+   * @returns `{ extraFee }` for a Falcon signer, otherwise `{}`
+   */
+  protected signerFeeParams(): { extraFee?: AlgoAmount } {
+    const extraFee = this.signerExtraFee()
+    return extraFee > 0n ? { extraFee: AlgoAmount.MicroAlgos(extraFee) } : {}
   }
 
   /**
@@ -52,7 +95,7 @@ export abstract class BaseModule {
    * @returns The current signer
    * @throws If no signer is set
    */
-  protected requireSigner(): TransactionSignerAccount {
+  protected requireSigner(): NfdSignerAccount {
     const signer = this.getSigner()
     if (!signer) {
       throw new Error('Signer required. Call setSigner() first.')

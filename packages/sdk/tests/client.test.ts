@@ -139,6 +139,26 @@ describe('NfdClient', () => {
       expect(result).toBe(client)
       expect(client.signer).not.toBeNull()
     })
+
+    it('should treat the signer as ed25519 unless told it is Falcon', () => {
+      client.setSigner(VALID_ADDRESS, mockSigner)
+      expect(client.signer?.falconSigner).toBe(false)
+
+      client.setSigner(VALID_ADDRESS, mockSigner, { falconSigner: true })
+      expect(client.signer?.falconSigner).toBe(true)
+    })
+
+    it('should drop the Falcon flag with the signer after an operation', async () => {
+      await client
+        .setSigner(VALID_ADDRESS, mockSigner, { falconSigner: true })
+        .mint('test.algo', { buyer: VALID_ADDRESS, years: 1 })
+
+      expect(client.signer).toBeNull()
+
+      // The next signer starts from ed25519 again
+      client.setSigner(VALID_ADDRESS, mockSigner)
+      expect(client.signer?.falconSigner).toBe(false)
+    })
   })
 
   describe('resolve', () => {

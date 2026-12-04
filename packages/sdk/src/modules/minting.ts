@@ -318,6 +318,10 @@ export class MintingModule extends BaseModule {
     // Get the registry client for executing the mint transaction
     const registryClient = this.getRegistryClient(buyerAddr)
 
+    // The buyer signs every transaction in the group, so each one carries the
+    // signer's extra fee (nothing for ed25519, see signerFeeParams)
+    const signerFee = this.signerFeeParams()
+
     // Create payment transaction for the NFD price
     const paymentTxn = await this.algorand.createTransaction.payment({
       sender: buyerAddr,
@@ -326,15 +330,16 @@ export class MintingModule extends BaseModule {
       amount: AlgoAmount.MicroAlgos(
         BigInt(numYears) * priceInfo.oneYearPrice + priceInfo.carryCost,
       ),
+      ...signerFee,
     })
 
     // Execute the mint transaction
     const mintResult = await registryClient
       .newGroup()
-      .gas({ args: {}, note: '1' })
-      .gas({ args: {}, note: '2' })
-      .gas({ args: {}, note: '3' })
-      .gas({ args: {}, note: '4' })
+      .gas({ args: {}, note: '1', ...signerFee })
+      .gas({ args: {}, note: '2', ...signerFee })
+      .gas({ args: {}, note: '3', ...signerFee })
+      .gas({ args: {}, note: '4', ...signerFee })
       .mintNfd({
         args: {
           purchaseTxn: paymentTxn,
@@ -342,7 +347,11 @@ export class MintingModule extends BaseModule {
           reservedFor: reservedFor || buyerAddr,
           linkOnMint: false,
         },
-        extraFee: AlgoAmount.MicroAlgos(extraFee),
+        // extraFee covers the mint's inner transactions; the signer's extra
+        // fee is added on top, and covers only the outer signature
+        extraFee: AlgoAmount.MicroAlgos(
+          BigInt(extraFee) + this.signerExtraFee(),
+        ),
       })
       .send({ populateAppCallResources: true })
 

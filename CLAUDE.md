@@ -100,6 +100,8 @@ Consequences to keep in mind:
 
 `src/constants.ts` contains registry app IDs (`NfdRegistryId` enum: MAINNET=760937186, TESTNET=84366825), API base URLs, the Algorand zero address, the static fees contract calls are sent with (`APP_CALL_STATIC_FEE`, `RENEW_STATIC_FEE`, `VAULT_FEE_PER_ASSET`), and the vault's per-asset minimum balance (`VAULT_OPT_IN_MBR`). Put new fee figures here rather than inline — the same `3000n` appears in half a dozen methods and drifted apart once already.
 
+**Every transaction a module builds for the signer goes through `BaseModule`'s fee helpers**, so a Falcon signer (`setSigner(addr, signer, { falconSigner: true })`) pays `FALCON_SIGNER_EXTRA_FEE` (2000) more on each one, as the NFD API does for `falconSigner`. Use `signerStaticFee(fee)` where the transaction has a `staticFee`, and spread `...this.signerFeeParams()` into one that has none (payments, asset transfers, `gas`, `updateFields`); algokit-utils throws if a transaction sets both `staticFee` and `extraFee`. A transaction that skips both underpays for a Falcon signer and is rejected by algod. When adding a method, add it to the `Falcon signer fees` table in its module's tests, which compares every built transaction's fee for an ed25519 and a Falcon signer.
+
 Protocol limits are **not** constants: `maxYearsAllowed` and `segmentPlatformCostInUsd` come from `BaseModule.getConstraints()` at call time. A `MAX_RENEWAL_YEARS = 20` constant used to sit here and was wrong — the registry owns that number.
 
 ### The contract source
