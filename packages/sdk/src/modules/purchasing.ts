@@ -176,6 +176,7 @@ export class PurchasingModule extends BaseModule {
         sender: claimer,
         receiver: nfdInstanceClient.appAddress,
         amount: AlgoAmount.MicroAlgos(quote.price),
+        ...this.signerFeeParams(),
       })
 
       // Execute the purchase (claim) transaction using transaction group pattern
@@ -183,7 +184,7 @@ export class PurchasingModule extends BaseModule {
         .newGroup()
         .purchase({
           args: { payment: paymentTxn },
-          staticFee: AlgoAmount.MicroAlgos(9000), // 0.009 ALGO
+          staticFee: this.signerStaticFee(9000), // 0.009 ALGO for ed25519
         })
         .send({ populateAppCallResources: true })
 
@@ -241,6 +242,7 @@ export class PurchasingModule extends BaseModule {
         sender: buyer,
         receiver: nfdInstanceClient.appAddress,
         amount: AlgoAmount.MicroAlgos(quote.price),
+        ...this.signerFeeParams(),
       })
 
       // Execute the purchase transaction using transaction group pattern
@@ -248,7 +250,7 @@ export class PurchasingModule extends BaseModule {
         .newGroup()
         .purchase({
           args: { payment: paymentTxn },
-          staticFee: AlgoAmount.MicroAlgos(9000), // 0.009 ALGO
+          staticFee: this.signerStaticFee(9000), // 0.009 ALGO for ed25519
         })
         .send({ populateAppCallResources: true })
 
@@ -324,7 +326,7 @@ export class PurchasingModule extends BaseModule {
             offer,
             note,
           },
-          staticFee: AlgoAmount.MicroAlgos(APP_CALL_STATIC_FEE),
+          staticFee: this.signerStaticFee(APP_CALL_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {

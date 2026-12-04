@@ -1,8 +1,13 @@
 // Export core client
-export { NfdClient, type NfdClientConfig } from './client'
+export {
+  NfdClient,
+  type NfdClientConfig,
+  type NfdSignerAccount,
+  type SetSignerOptions,
+} from './client'
 
 // Export core constants
-export { NfdRegistryId } from './constants'
+export { FALCON_SIGNER_EXTRA_FEE, NfdRegistryId } from './constants'
 
 // Export core/API types
 export type {

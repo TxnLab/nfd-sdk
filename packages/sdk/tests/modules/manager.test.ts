@@ -4,8 +4,10 @@ import { NfdClient } from '../../src/client'
 import { ALGORAND_ZERO_ADDRESS } from '../../src/constants'
 import { LookupModule } from '../../src/modules/lookup'
 import { NfdManager } from '../../src/modules/manager'
+import { builtTxnFees, expectFalconFees } from '../helpers/fees'
 
 import type { Nfd } from '../../src/types'
+import type { BuiltTxnFee } from '../helpers/fees'
 
 // Valid Algorand addresses for testing
 const OWNER_ADDRESS =
@@ -96,6 +98,11 @@ function createMockInstanceClient(): MockInstanceClient {
       simulate: vi.fn().mockResolvedValue({ returns: [1000n] }),
     }),
     updateFields: vi.fn().mockReturnThis(),
+    // setMetadata prices every field in one simulate of the group itself
+    simulate: vi.fn().mockResolvedValue({ returns: [1000n, 1000n] }),
+    setPrimaryAddress: vi.fn().mockReturnValue({
+      send: mockSend(),
+    }),
     addTransaction: vi.fn().mockReturnThis(),
     send: mockSend(),
   }
@@ -116,6 +123,8 @@ function createMockRegistryClient() {
       costToAddToAddress: vi.fn().mockReturnValue({
         simulate: vi.fn().mockResolvedValue({ returns: [0n] }),
       }),
+      unlinkNfdAddress: vi.fn().mockReturnValue({ send: mockSend() }),
+      setAddressPrimaryNfd: vi.fn().mockReturnValue({ send: mockSend() }),
     }),
     createTransaction: {
       linkNfdAddress: vi
@@ -1097,6 +1106,124 @@ describe('NfdManager', () => {
 
       await expect(manager.linkAddress(OTHER_ADDRESS)).rejects.toThrow(
         'Only the owner can link addresses to this NFD',
+      )
+    })
+  })
+
+  describe('Falcon signer fees', () => {
+    // A Falcon signature costs three minimum fees against one for ed25519, so
+    // each transaction a Falcon signer signs pays 2000 microAlgo more
+    // (nfd-backend cf0c2a85 makes the API do the same for falconSigner).
+    // Inner transactions are paid from the ed25519 fee as before.
+
+    beforeEach(() => {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      vi.spyOn(manager as any, 'getRegistryClient').mockReturnValue(
+        mockRegistryClient,
+      )
+      // A registry MBR adds linkAddress's second payment to the group
+      mockRegistryClient.newGroup().costToAddToAddress.mockReturnValue({
+        simulate: vi.fn().mockResolvedValue({ returns: [28500n] }),
+      })
+    })
+
+    /** Every transaction the last operation built, with its fee params */
+    function builtFees(): BuiltTxnFee[] {
+      const group = mockInstanceClient.newGroup()
+      const registryGroup = mockRegistryClient.newGroup()
+      return builtTxnFees({
+        payment: mockAlgorand.createTransaction.payment,
+        assetTransfer: mockAlgorand.createTransaction.assetTransfer,
+        renew: group.renew,
+        offerForSale: group.offerForSale,
+        cancelSale: group.cancelSale,
+        segmentLock: group.segmentLock,
+        vaultOptInLock: group.vaultOptInLock,
+        vaultOptIn: group.vaultOptIn,
+        vaultSend: group.vaultSend,
+        updateFields: group.updateFields,
+        setPrimaryAddress: group.setPrimaryAddress,
+        linkNfdAddress: mockRegistryClient.createTransaction.linkNfdAddress,
+        unlinkNfdAddress: registryGroup.unlinkNfdAddress,
+        setAddressPrimaryNfd: registryGroup.setAddressPrimaryNfd,
+      })
+    }
+
+    /** Run an operation for an ed25519 signer, then for a Falcon one */
+    async function feesBySignerType(
+      run: (m: NfdManager) => Promise<unknown>,
+    ): Promise<{ ed25519: BuiltTxnFee[]; falcon: BuiltTxnFee[] }> {
+      client.setSigner(OWNER_ADDRESS, mockSigner.signer)
+      await run(manager)
+      const ed25519 = builtFees()
+
+      vi.clearAllMocks()
+      client.setSigner(OWNER_ADDRESS, mockSigner.signer, { falconSigner: true })
+      await run(manager)
+      return { ed25519, falcon: builtFees() }
+    }
+
+    it.each<[string, number, (m: NfdManager) => Promise<unknown>, Nfd?]>([
+      ['renew', 2, (m) => m.renew(2)],
+      ['listForSale', 1, (m) => m.listForSale(1_000_000)],
+      ['cancelSale', 1, (m) => m.cancelSale(), mockForSaleNfd],
+      ['lockSegment', 1, (m) => m.lockSegment(true)],
+      ['lockVault', 1, (m) => m.lockVault(true)],
+      [
+        'sendToVault with an ASA',
+        3,
+        (m) => m.sendToVault([123], { amount: 5n }),
+      ],
+      ['sendToVault with ALGO', 1, (m) => m.sendToVault([0], { amount: 5n })],
+      ['sendFromVault', 1, (m) => m.sendFromVault([123, 456], OTHER_ADDRESS)],
+      ['linkAddress', 4, (m) => m.linkAddress(OTHER_ADDRESS)],
+      ['unlinkAddress', 1, (m) => m.unlinkAddress(OTHER_ADDRESS)],
+      ['setMetadata', 3, (m) => m.setMetadata({ bio: 'hi', url: 'x' })],
+      ['setPrimaryAddress', 1, (m) => m.setPrimaryAddress(OTHER_ADDRESS)],
+      ['setPrimaryNfd', 1, (m) => m.setPrimaryNfd(OWNER_ADDRESS)],
+    ])(
+      '%s raises each of its %i transactions by 2000 microAlgo',
+      async (_, groupSize, run, nfd = mockOwnedNfd) => {
+        vi.spyOn(LookupModule.prototype, 'resolveWithBoxes').mockResolvedValue({
+          nfd,
+          boxes: [],
+        })
+
+        const { ed25519, falcon } = await feesBySignerType(run)
+
+        expectFalconFees(ed25519, falcon, groupSize)
+      },
+    )
+
+    it('adds the Falcon fee on top of the per-asset vault fee', async () => {
+      client.setSigner(OWNER_ADDRESS, mockSigner.signer, { falconSigner: true })
+
+      await manager.sendToVault([123, 456])
+
+      // APP_CALL_STATIC_FEE + 2 × VAULT_FEE_PER_ASSET for the inners, plus the
+      // Falcon signature's 2000
+      expect(mockInstanceClient.newGroup().vaultOptIn).toHaveBeenCalledWith(
+        expect.objectContaining({
+          staticFee: expect.objectContaining({ microAlgo: 7000n }),
+        }),
+      )
+      expect(mockAlgorand.createTransaction.payment).toHaveBeenCalledWith(
+        expect.objectContaining({
+          extraFee: expect.objectContaining({ microAlgo: 2000n }),
+        }),
+      )
+    })
+
+    it('pays the ed25519 fee once the signer is replaced by one without the flag', async () => {
+      client.setSigner(OWNER_ADDRESS, mockSigner.signer, { falconSigner: true })
+      client.setSigner(OWNER_ADDRESS, mockSigner.signer)
+
+      await manager.lockVault(true)
+
+      expect(mockInstanceClient.newGroup().vaultOptInLock).toHaveBeenCalledWith(
+        expect.objectContaining({
+          staticFee: expect.objectContaining({ microAlgo: 3000n }),
+        }),
       )
     })
   })

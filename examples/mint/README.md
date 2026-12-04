@@ -7,6 +7,7 @@ A React application demonstrating how to use the NFD SDK to mint new NFDs (Non-F
 - Connect to your Algorand wallet using @txnlab/use-wallet-react
 - Get a price quote for minting an NFD
 - Mint a new NFD with your connected wallet
+- Sign with a Falcon (post-quantum) account: the quote includes the extra fees, and the mint pays them. Wallets that report the account type (Lute) set this automatically; for others (Pera), tick the checkbox
 - View detailed information about the minted NFD
 
 ## Getting Started

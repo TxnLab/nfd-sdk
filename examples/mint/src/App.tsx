@@ -4,6 +4,8 @@ import { useWallet } from '@txnlab/use-wallet-react'
 import { useState } from 'react'
 
 import { WalletMenu } from './Connect'
+import { FalconToggle } from './FalconToggle'
+import { useFalconSigner } from './useFalconSigner'
 
 /**
  * Initialize the NFD client for TestNet
@@ -21,6 +23,13 @@ export function App() {
   const [isQuoteLoading, setIsQuoteLoading] = useState(false)
 
   const { activeAddress, transactionSigner } = useWallet()
+  const { falconSigner, setFalconSigner, detected } = useFalconSigner()
+
+  const handleFalconChange = (value: boolean) => {
+    // A quote is priced for one signer type, so get a new one
+    setQuoteData(null)
+    setFalconSigner(value)
+  }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuoteData(null)
@@ -56,6 +65,7 @@ export function App() {
       const quote = await nfd.getMintQuote(nfdName, {
         buyer: activeAddress,
         years,
+        falconSigner,
       })
 
       setQuoteData(quote)
@@ -78,10 +88,11 @@ export function App() {
       }
 
       /**
-       * Mint the NFD using the quote data
+       * Mint the NFD using the quote data. A Falcon signer pays more for
+       * each transaction, so the SDK needs to know which kind this is.
        */
       const mintedNfd = await nfd
-        .setSigner(activeAddress, transactionSigner)
+        .setSigner(activeAddress, transactionSigner, { falconSigner })
         .mint(quote.nfdName, {
           buyer: quote.buyer,
           years: quote.years,
@@ -118,6 +129,12 @@ export function App() {
 
       {activeAddress && (
         <div>
+          <FalconToggle
+            falconSigner={falconSigner}
+            detected={detected}
+            onChange={handleFalconChange}
+          />
+
           <form onSubmit={handleGetQuote} style={{ marginBottom: '20px' }}>
             <h2>Get NFD Mint Quote</h2>
             <fieldset style={{ border: 'none', padding: '0' }}>
@@ -211,6 +228,15 @@ export function App() {
                 <dd style={{ margin: 0 }}>
                   {formatAlgos(quoteData.extraFee)} ALGO
                 </dd>
+
+                {quoteData.falconSignerFee > 0n && (
+                  <>
+                    <dt style={{ fontWeight: 'bold' }}>Falcon Signer Fee:</dt>
+                    <dd style={{ margin: 0 }}>
+                      {formatAlgos(quoteData.falconSignerFee)} ALGO
+                    </dd>
+                  </>
+                )}
 
                 <dt style={{ fontWeight: 'bold' }}>Total Price:</dt>
                 <dd style={{ margin: 0 }}>

@@ -218,10 +218,14 @@ export class NfdManager extends BaseModule {
       sender: signer.addr,
       receiver: nfdInstanceClient.appAddress,
       amount: AlgoAmount.MicroAlgos(updateCost),
+      ...this.signerFeeParams(),
     })
 
     nfdNewGroup.addTransaction(updatePaymentTxn)
-    nfdNewGroup.updateFields({ args: { fieldAndVals: fieldsToUpdate } })
+    nfdNewGroup.updateFields({
+      args: { fieldAndVals: fieldsToUpdate },
+      ...this.signerFeeParams(),
+    })
 
     // Get the registry client
     const registryClient = this.getRegistryClient(signer.addr)
@@ -240,6 +244,7 @@ export class NfdManager extends BaseModule {
         sender: signer.addr,
         receiver: registryClient.appAddress,
         amount: AlgoAmount.MicroAlgos(regMbrCost),
+        ...this.signerFeeParams(),
       })
 
       nfdNewGroup.addTransaction(regPaymentTxn)
@@ -254,7 +259,7 @@ export class NfdManager extends BaseModule {
           addrToVerify: addressToLink.toString(),
         },
         sender: addressToLink,
-        staticFee: AlgoAmount.MicroAlgos(3000),
+        staticFee: this.signerStaticFee(3000),
       })
 
     try {
@@ -310,7 +315,7 @@ export class NfdManager extends BaseModule {
             nfdAppId: nfdInstanceClient.appId,
             addrToUnlink: addressToUnlink.toString(),
           },
-          staticFee: AlgoAmount.MicroAlgos(5000),
+          staticFee: this.signerStaticFee(5000),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -395,6 +400,7 @@ export class NfdManager extends BaseModule {
       sender: signer.addr.toString(),
       receiver: nfdInstanceClient.appAddress,
       amount: AlgoAmount.MicroAlgos(updateCost),
+      ...this.signerFeeParams(),
     })
 
     updateGroup.addTransaction(updatePaymentTxn)
@@ -408,6 +414,7 @@ export class NfdManager extends BaseModule {
             strToUint8Array(fieldsToUpdate[i + 1]),
           ],
         },
+        ...this.signerFeeParams(),
       })
     }
 
@@ -461,7 +468,7 @@ export class NfdManager extends BaseModule {
             fieldName,
             address: addressToSet.toString(),
           },
-          staticFee: AlgoAmount.MicroAlgos(3000),
+          staticFee: this.signerStaticFee(3000),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -508,7 +515,7 @@ export class NfdManager extends BaseModule {
             nfdAppId,
             addrBeingModified: targetAddress.toString(),
           },
-          staticFee: AlgoAmount.MicroAlgos(3000),
+          staticFee: this.signerStaticFee(3000),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -600,6 +607,7 @@ export class NfdManager extends BaseModule {
       sender: signer.addr,
       receiver: nfdInstanceClient.appAddress,
       amount: AlgoAmount.MicroAlgos(totalPrice),
+      ...this.signerFeeParams(),
     })
 
     try {
@@ -607,7 +615,7 @@ export class NfdManager extends BaseModule {
         .newGroup()
         .renew({
           args: { payment: paymentTxn },
-          staticFee: AlgoAmount.MicroAlgos(RENEW_STATIC_FEE),
+          staticFee: this.signerStaticFee(RENEW_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -676,7 +684,7 @@ export class NfdManager extends BaseModule {
             sellAmount,
             reservedFor,
           },
-          staticFee: AlgoAmount.MicroAlgos(APP_CALL_STATIC_FEE),
+          staticFee: this.signerStaticFee(APP_CALL_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -726,7 +734,7 @@ export class NfdManager extends BaseModule {
         .newGroup()
         .cancelSale({
           args: {},
-          staticFee: AlgoAmount.MicroAlgos(APP_CALL_STATIC_FEE),
+          staticFee: this.signerStaticFee(APP_CALL_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -785,7 +793,7 @@ export class NfdManager extends BaseModule {
             lock,
             usdPrice: segmentPrice,
           },
-          staticFee: AlgoAmount.MicroAlgos(APP_CALL_STATIC_FEE),
+          staticFee: this.signerStaticFee(APP_CALL_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -828,7 +836,7 @@ export class NfdManager extends BaseModule {
         .newGroup()
         .vaultOptInLock({
           args: { lock },
-          staticFee: AlgoAmount.MicroAlgos(APP_CALL_STATIC_FEE),
+          staticFee: this.signerStaticFee(APP_CALL_STATIC_FEE),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {
@@ -922,6 +930,7 @@ export class NfdManager extends BaseModule {
         amount: AlgoAmount.MicroAlgos(
           VAULT_OPT_IN_MBR * BigInt(assetsToOptIn.length),
         ),
+        ...this.signerFeeParams(),
       })
     }
 
@@ -935,6 +944,7 @@ export class NfdManager extends BaseModule {
               receiver: vaultAddress,
               amount: AlgoAmount.MicroAlgos(amount),
               note: options.note,
+              ...this.signerFeeParams(),
             })
           : await this.algorand.createTransaction.assetTransfer({
               sender: signer.addr,
@@ -942,6 +952,7 @@ export class NfdManager extends BaseModule {
               assetId: BigInt(assetId),
               amount,
               note: options.note,
+              ...this.signerFeeParams(),
             })
     }
 
@@ -957,7 +968,7 @@ export class NfdManager extends BaseModule {
         group.addTransaction(mbrTxn)
         group.vaultOptIn({
           args: { assets: assetsToOptIn.map(BigInt) },
-          staticFee: AlgoAmount.MicroAlgos(totalFee),
+          staticFee: this.signerStaticFee(totalFee),
         })
       }
 
@@ -1137,7 +1148,7 @@ export class NfdManager extends BaseModule {
             asset: primaryAsset,
             otherAssets,
           },
-          staticFee: AlgoAmount.MicroAlgos(totalFee),
+          staticFee: this.signerStaticFee(totalFee),
         })
         .send({ populateAppCallResources: true })
     } catch (error) {

@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 
 import { NfdClient } from '../../src/client'
 import { PurchasingModule } from '../../src/modules/purchasing'
+import { builtTxnFees, expectFalconFees } from '../helpers/fees'
 
 import type { Nfd } from '../../src/types'
 
@@ -532,6 +533,57 @@ describe('PurchasingModule', () => {
       await expect(
         purchasing.makeOffer('forsale.algo', 5000000n),
       ).rejects.toThrow('Failed to make offer: txn failed')
+    })
+  })
+
+  describe('Falcon signer fees', () => {
+    // Each transaction a Falcon signer signs pays 2000 microAlgo more, since
+    // its signature costs three minimum fees rather than one
+
+    /** Run an operation for an ed25519 signer, then for a Falcon one */
+    async function feesBySignerType(
+      run: (p: PurchasingModule) => Promise<unknown>,
+    ) {
+      const fees = () =>
+        builtTxnFees({
+          payment: mockAlgorand.createTransaction.payment,
+          purchase: mockInstanceClient.newGroup().purchase,
+          postOffer: mockInstanceClient.newGroup().postOffer,
+        })
+
+      client.setSigner(BUYER_ADDRESS, mockSigner.signer)
+      await run(purchasing)
+      const ed25519 = fees()
+
+      vi.clearAllMocks()
+      client.setSigner(BUYER_ADDRESS, mockSigner.signer, { falconSigner: true })
+      await run(purchasing)
+      return { ed25519, falcon: fees() }
+    }
+
+    it.each<[string, number, (p: PurchasingModule) => Promise<unknown>]>([
+      ['claim', 2, (p) => p.claim('reserved.algo')],
+      ['buy', 2, (p) => p.buy('forsale.algo')],
+      ['makeOffer', 1, (p) => p.makeOffer('forsale.algo', 5_000_000n)],
+    ])(
+      '%s raises each of its %i transactions by 2000 microAlgo',
+      async (_, groupSize, run) => {
+        const { ed25519, falcon } = await feesBySignerType(run)
+
+        expectFalconFees(ed25519, falcon, groupSize)
+      },
+    )
+
+    it('pays 11000 for a Falcon purchase call, 9000 for ed25519', async () => {
+      client.setSigner(BUYER_ADDRESS, mockSigner.signer, { falconSigner: true })
+
+      await purchasing.buy('forsale.algo')
+
+      expect(mockInstanceClient.newGroup().purchase).toHaveBeenCalledWith(
+        expect.objectContaining({
+          staticFee: expect.objectContaining({ microAlgo: 11000n }),
+        }),
+      )
     })
   })
 

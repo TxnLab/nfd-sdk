@@ -9,6 +9,7 @@ A React application demonstrating how to use the NFD SDK to link and unlink Algo
 - View linked addresses
 - Link a new address to an NFD (owner only)
 - Unlink an address from an NFD (owner only)
+- Sign with a Falcon (post-quantum) account, which pays 0.002 ALGO more per transaction. Wallets that report the account type (Lute) set this automatically; for others (Pera), tick the checkbox
 
 ## Getting Started
 

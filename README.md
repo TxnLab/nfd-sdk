@@ -379,6 +379,33 @@ const suggestions = await nfd.suggest('patrick', {
 })
 ```
 
+### Signing with a Falcon Account
+
+A Falcon (post-quantum) signature costs three minimum fees rather than one, so a Falcon account's transactions need a higher fee. The SDK can't tell what kind of key is behind a `TransactionSigner`, so say so when you set the signer:
+
+```typescript
+import { getSignatureType } from '@txnlab/use-wallet'
+
+const falconSigner = getSignatureType(activeAccount.emptySignature) === 'pqsig'
+
+await nfd
+  .setSigner(activeAddress, transactionSigner, { falconSigner })
+  .manage('example.algo')
+  .linkAddress('ALGORAND_ADDRESS')
+```
+
+With `falconSigner: true`, every transaction the SDK builds for the signer pays 2000 microAlgo (`FALCON_SIGNER_EXTRA_FEE`) more. This includes a transaction the same signer signs for another address, such as the address being linked. An ed25519 account signing there overpays 2000 microAlgo, so set the flag whenever any account that signs is Falcon. Some wallets don't report the account type, and `getSignatureType` returns `undefined` for them.
+
+Pass the same flag to `getMintQuote` so the quote includes the extra fees. They appear in `falconSignerFee` and are added to `totalPrice`:
+
+```typescript
+const quote = await nfd.getMintQuote('example.algo', {
+  buyer: activeAddress,
+  years: 1,
+  falconSigner,
+})
+```
+
 ## Client Initialization Options
 
 The NFD client can be instantiated in several ways:

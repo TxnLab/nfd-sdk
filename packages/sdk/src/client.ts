@@ -43,6 +43,41 @@ export interface NfdClientConfig {
 }
 
 /**
+ * Options describing the account a signer signs for
+ */
+export interface SetSignerOptions {
+  /**
+   * Whether the signer produces Falcon (post-quantum) signatures
+   *
+   * A Falcon signature costs three minimum fees rather than one, so when this
+   * is true every transaction the SDK builds for the signer pays an extra
+   * 2000 microAlgo (`FALCON_SIGNER_EXTRA_FEE`). Without it, algod
+   * rejects a Falcon account's group as underpaid.
+   *
+   * The SDK cannot tell from a `TransactionSigner` what kind of key is behind
+   * it, so the caller has to say. With use-wallet, an account is Falcon when
+   * `getSignatureType(account.emptySignature) === 'pqsig'`.
+   *
+   * The extra fee goes on every transaction in the group, including one the
+   * same signer signs for another address (the address being linked in
+   * `linkAddress`, or the target of `setPrimaryNfd`). Set this when any of
+   * those accounts is Falcon; an ed25519 account then overpays 2000
+   * microAlgo, which is the same trade the NFD API's `falconSigner` makes.
+   *
+   * @default false
+   */
+  falconSigner?: boolean
+}
+
+/**
+ * The account transactions are signed for, as set by `NfdClient.setSigner()`
+ */
+export interface NfdSignerAccount extends TransactionSignerAccount {
+  /** Whether the signer produces Falcon signatures (see {@link SetSignerOptions}) */
+  falconSigner: boolean
+}
+
+/**
  * Client for interacting with NFDs (Non-Fungible Domains) through the smart contracts and the API
  */
 export class NfdClient {
@@ -56,7 +91,7 @@ export class NfdClient {
   private readonly _minting: MintingModule
   private readonly _purchasing: PurchasingModule
 
-  private _signer: TransactionSignerAccount | null = null
+  private _signer: NfdSignerAccount | null = null
 
   constructor(config: NfdClientConfig = {}) {
     this._algorand = config.algorand ?? AlgorandClient.mainNet()
@@ -119,7 +154,7 @@ export class NfdClient {
    * Get the current signer
    * @returns The current signer or null if not set
    */
-  public get signer(): TransactionSignerAccount | null {
+  public get signer(): NfdSignerAccount | null {
     return this._signer
   }
 
@@ -127,16 +162,23 @@ export class NfdClient {
    * Tracks the given signer against the given sender for later signing.
    * @param sender - The sender address to use this signer for
    * @param signer - The signer to sign transactions with for the given sender
+   * @param options - What kind of account the signer signs for, e.g.
+   *   `{ falconSigner: true }` for a Falcon account
    * @returns The `NfdClient` instance so method calls can be chained
    */
   public setSigner(
     sender: string | Address,
     signer: TransactionSigner,
+    options: SetSignerOptions = {},
   ): NfdClient {
     this._algorand.setSigner(sender, signer)
     const addr =
       typeof sender === 'string' ? Address.fromString(sender) : sender
-    this._signer = { addr, signer }
+    this._signer = {
+      addr,
+      signer,
+      falconSigner: options.falconSigner ?? false,
+    }
     return this
   }
 

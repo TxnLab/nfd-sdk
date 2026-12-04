@@ -3,6 +3,8 @@ import { useWallet } from '@txnlab/use-wallet-react'
 import { useState } from 'react'
 
 import { WalletMenu } from './Connect'
+import { FalconToggle } from './FalconToggle'
+import { useFalconSigner } from './useFalconSigner'
 
 /**
  * Initialize the NFD client for TestNet
@@ -22,6 +24,13 @@ export function App() {
 
   const { activeAddress, activeWalletAddresses, transactionSigner } =
     useWallet()
+
+  /**
+   * A Falcon signer pays more for each transaction. The flag covers every
+   * transaction in the group, including the one signed for the address being
+   * linked, so set it if any account that signs is Falcon.
+   */
+  const { falconSigner, setFalconSigner, detected } = useFalconSigner()
 
   const handleNfdInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setNfdData(null)
@@ -115,7 +124,7 @@ export function App() {
        * Link the address to the NFD
        */
       const updatedNfd = await nfd
-        .setSigner(activeAddress, transactionSigner)
+        .setSigner(activeAddress, transactionSigner, { falconSigner })
         .manage(nfdName)
         .linkAddress(addressToLink)
 
@@ -162,7 +171,7 @@ export function App() {
        * Unlink the address from the NFD
        */
       const updatedNfd = await nfd
-        .setSigner(activeAddress, transactionSigner)
+        .setSigner(activeAddress, transactionSigner, { falconSigner })
         .manage(nfdName)
         .unlinkAddress(address)
 
@@ -210,7 +219,7 @@ export function App() {
        * Set the address as primary for the NFD
        */
       const updatedNfd = await nfd
-        .setSigner(activeAddress, transactionSigner)
+        .setSigner(activeAddress, transactionSigner, { falconSigner })
         .manage(nfdName)
         .setPrimaryAddress(address)
 
@@ -254,6 +263,12 @@ export function App() {
 
       {activeAddress && (
         <div>
+          <FalconToggle
+            falconSigner={falconSigner}
+            detected={detected}
+            onChange={setFalconSigner}
+          />
+
           <form onSubmit={handleLookupNfd} style={{ marginBottom: '20px' }}>
             <h2>Look up NFD</h2>
             <fieldset style={{ border: 'none', padding: '0' }}>

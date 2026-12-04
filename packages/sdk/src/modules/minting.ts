@@ -1,6 +1,7 @@
 import { AlgoAmount } from '@algorandfoundation/algokit-utils/types/amount'
 import { isValidAddress } from 'algosdk'
 
+import { FALCON_SIGNER_EXTRA_FEE } from '../constants'
 import {
   canMintSegment,
   extractParentName,
@@ -12,6 +13,15 @@ import { BaseModule } from './base'
 
 import type { PriceInfo } from '../contracts/NFDRegistryClient'
 import type { Nfd } from '../types'
+
+/** The `gas` calls a mint group opens with, for opcode budget */
+const MINT_GAS_CALLS = 4
+
+/**
+ * Transactions in a mint group, all signed by the buyer: the payment, the
+ * `gas` calls and `mintNfd`
+ */
+const MINT_GROUP_SIZE = MINT_GAS_CALLS + 2
 
 /**
  * Configuration options for minting a new NFD
@@ -46,6 +56,15 @@ export interface NfdMintQuoteParams {
    * Number of years to get a quote for (default: 1)
    */
   years?: number
+
+  /**
+   * Whether the buyer will sign with a Falcon (post-quantum) account. Its
+   * signatures cost more, so the quote's `falconSignerFee` and `totalPrice`
+   * include the extra transaction fees. Pass the same value given to
+   * `setSigner()` for the mint.
+   * @default false
+   */
+  falconSigner?: boolean
 }
 
 /**
@@ -58,6 +77,11 @@ export interface NfdMintQuote {
   carryCost: bigint
   /** Extra fee for minting in microAlgos */
   extraFee: bigint
+  /**
+   * Extra transaction fees a Falcon signer pays, in microAlgos: 2000 for each
+   * transaction in the mint group. 0 unless the quote asked for `falconSigner`.
+   */
+  falconSignerFee: bigint
   /** Total price including all fees in microAlgos */
   totalPrice: bigint
   /** Number of years the quote is for */
@@ -175,7 +199,7 @@ export class MintingModule extends BaseModule {
     nfdName: string,
     params: NfdMintQuoteParams,
   ): Promise<NfdMintQuote> {
-    const { buyer, years = 1 } = params
+    const { buyer, years = 1, falconSigner = false } = params
 
     // Validate NFD name format
     if (!isValidName(nfdName)) {
@@ -229,13 +253,20 @@ export class MintingModule extends BaseModule {
     // Calculate base price for the specified number of years
     const basePrice = priceInfo.oneYearPrice * BigInt(years)
 
+    // The buyer signs every transaction in the mint group
+    const falconSignerFee = falconSigner
+      ? FALCON_SIGNER_EXTRA_FEE * BigInt(MINT_GROUP_SIZE)
+      : 0n
+
     // Calculate total price including all components
-    const totalPrice = basePrice + priceInfo.carryCost + extraFee
+    const totalPrice =
+      basePrice + priceInfo.carryCost + extraFee + falconSignerFee
 
     return {
       basePrice,
       carryCost: priceInfo.carryCost,
       extraFee,
+      falconSignerFee,
       totalPrice,
       years,
       nfdName,
@@ -318,6 +349,10 @@ export class MintingModule extends BaseModule {
     // Get the registry client for executing the mint transaction
     const registryClient = this.getRegistryClient(buyerAddr)
 
+    // The buyer signs every transaction in the group, so each one carries the
+    // signer's extra fee (nothing for ed25519, see signerFeeParams)
+    const signerFee = this.signerFeeParams()
+
     // Create payment transaction for the NFD price
     const paymentTxn = await this.algorand.createTransaction.payment({
       sender: buyerAddr,
@@ -326,15 +361,18 @@ export class MintingModule extends BaseModule {
       amount: AlgoAmount.MicroAlgos(
         BigInt(numYears) * priceInfo.oneYearPrice + priceInfo.carryCost,
       ),
+      ...signerFee,
     })
 
+    // Open the group with the gas calls, whose count getMintQuote prices the
+    // Falcon fee from
+    const mintGroup = registryClient.newGroup()
+    for (let i = 1; i <= MINT_GAS_CALLS; i++) {
+      mintGroup.gas({ args: {}, note: String(i), ...signerFee })
+    }
+
     // Execute the mint transaction
-    const mintResult = await registryClient
-      .newGroup()
-      .gas({ args: {}, note: '1' })
-      .gas({ args: {}, note: '2' })
-      .gas({ args: {}, note: '3' })
-      .gas({ args: {}, note: '4' })
+    const mintResult = await mintGroup
       .mintNfd({
         args: {
           purchaseTxn: paymentTxn,
@@ -342,11 +380,16 @@ export class MintingModule extends BaseModule {
           reservedFor: reservedFor || buyerAddr,
           linkOnMint: false,
         },
-        extraFee: AlgoAmount.MicroAlgos(extraFee),
+        // extraFee covers the mint's inner transactions; the signer's extra
+        // fee is added on top, and covers only the outer signature
+        extraFee: AlgoAmount.MicroAlgos(
+          BigInt(extraFee) + this.signerExtraFee(),
+        ),
       })
       .send({ populateAppCallResources: true })
 
-    const nfdAppId = mintResult.returns[4]
+    // mintNfd's return follows one (empty) return per gas call
+    const nfdAppId = mintResult.returns[MINT_GAS_CALLS]
 
     if (!nfdAppId) {
       throw new Error(
