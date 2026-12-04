@@ -10,10 +10,11 @@
   },
   "dependencies": {
     "@algorandfoundation/algokit-utils": "^8.2.2",
+    "@galaxypay/use-wallet-lute": "^1.1.0",
     "@txnlab/nfd-sdk": "workspace:*",
-    "@txnlab/use-wallet-react": "^4.6.0",
+    "@txnlab/use-wallet": "^5.4.3",
+    "@txnlab/use-wallet-react": "^5.4.3",
     "algosdk": "^3.7.0",
-    "lute-connect": "^1.7.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
